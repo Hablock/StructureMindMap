@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="structuremindmap-version" content="2.8.0">
+<meta name="structuremindmap-version" content="2.9.0">
 <title>StructureMindMap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -152,6 +152,19 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #drawer.open{transform:none}
 #drawer header{display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid var(--rule)}
 #drawer h2{font-size:15px;margin:0}
+.fmenu{display:grid;padding:6px;border-bottom:1px solid var(--rule)}
+.fmenu button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:9px 10px;min-height:40px;border-radius:8px;cursor:pointer}
+.fmenu button:hover,.fmenu button:focus-visible{background:var(--panel)}
+.fmenu .i{width:18px;height:18px;flex:none}
+.fsub{margin:12px 16px 2px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.drop{border:1.5px dashed var(--rule);border-radius:12px;padding:22px;display:grid;justify-items:center;gap:10px;text-align:center;color:var(--muted)}
+.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+.opts{display:grid;gap:2px}
+.opts label{align-items:flex-start;padding:4px 0}
+.opts label input{margin-top:4px}
+.opts small{display:block;color:var(--muted);font-size:12.5px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:2px}
+legend{font-weight:600;font-size:13px;margin-bottom:4px;padding:0}
 #maplist{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
 #maplist li{display:flex;align-items:center;gap:4px;border-radius:8px}
 #maplist li.cur{background:var(--panel)}
@@ -191,7 +204,7 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
 <body>
 <div class="bar" role="toolbar" aria-label="Map tools">
   <div class="brand">
-    <button class="btn icon" id="mapsBtn" title="Your maps" aria-label="Your maps"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <button class="btn" id="mapsBtn" aria-label="File" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>File</span></button>
     <b>StructureMindMap</b><button class="title" id="mapTitle" title="Rename map (click)"></button><span id="status" aria-live="polite"></span>
   </div>
   <div class="seg" role="group" aria-label="Layout">
@@ -241,8 +254,14 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
       <div class="row"><small>Enter sends, Shift+Enter adds a line</small><button class="btn primary" id="chatSend">Send</button></div></form>
   </aside>
   <div id="loading">Loading your maps</div>
-  <aside id="drawer" aria-label="Your maps">
-    <header><h2>Your maps</h2><button class="btn" id="newMapBtn">New map</button></header>
+  <aside id="drawer" aria-label="File">
+    <header><h2>File</h2></header>
+    <div class="fmenu">
+      <button id="newMapBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New map</button>
+      <button id="importBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Import…</button>
+      <button id="exportBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>Export…</button>
+    </div>
+    <h3 class="fsub">Your maps</h3>
     <ul id="maplist"></ul>
     <footer id="storeNote"></footer>
   </aside>
@@ -262,6 +281,44 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
       <label><input type="radio" name="tgt" value="map" id="tgtMap"> As a new map</label>
     </div>
     <div class="row"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="go" id="genGo">Generate</button></div>
+  </form>
+</dialog>
+
+<dialog id="impDlg">
+  <form method="dialog">
+    <h2>Import</h2>
+    <p>Open a map from a file. JSON from StructureMindMap keeps everything. OPML from other mind-map apps and Markdown or text outlines bring in the structure. Claude reads the structure from an image of a map, sketch or outline.</p>
+    <fieldset id="impWhere"><legend>Where</legend>
+      <label><input type="radio" name="impTgt" value="map" checked> As a new map</label>
+      <label><input type="radio" name="impTgt" value="branch"> <span>Under the selected node <b id="impSelName"></b></span></label>
+    </fieldset>
+    <div class="drop" id="impDrop">
+      <span>Drop a file here, or</span>
+      <button type="button" class="btn" id="impPick">Choose a file</button>
+      <small>.json, .opml, .md, .txt, or an image (.png, .jpg, .webp)</small>
+      <input type="file" id="impFile" hidden accept=".json,.opml,.xml,.md,.markdown,.txt,.png,.jpg,.jpeg,.webp,.gif,application/json,text/plain,text/markdown,image/*">
+    </div>
+    <div class="row"><button class="btn" value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="expDlg">
+  <form method="dialog">
+    <h2>Export</h2>
+    <fieldset class="opts" id="expFmt"><legend>Format</legend>
+      <label><input type="radio" name="expFmt" value="json" checked><span>JSON<small>Everything, for importing back into StructureMindMap</small></span></label>
+      <label><input type="radio" name="expFmt" value="md"><span>Markdown<small>Nested list; opens in any text editor or Claude chat</small></span></label>
+      <label><input type="radio" name="expFmt" value="opml"><span>OPML<small>Structure for other mind-map and outliner apps</small></span></label>
+      <label><input type="radio" name="expFmt" value="png"><span>PNG image<small>The map as it looks now</small></span></label>
+      <label><input type="radio" name="expFmt" value="pdf"><span>PDF<small>The map as it looks now, on one page</small></span></label>
+    </fieldset>
+    <fieldset id="expScope"><legend>What</legend>
+      <label><input type="radio" name="expScope" value="all" checked> Whole map</label>
+      <label><input type="radio" name="expScope" value="sel"> <span id="expSelLbl">Selected branches</span></label>
+    </fieldset>
+    <label id="expStageRow"><input type="checkbox" id="expStage"> Include the staging notes</label>
+    <p id="expNote"></p>
+    <div class="row"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="export" id="expGo">Export</button></div>
   </form>
 </dialog>
 
@@ -645,7 +702,7 @@ function drawEdges(vis) {
       const dx = (cx - px) * 0.5;
       d = `M${px} ${py}C${px + dx} ${py} ${cx - dx} ${cy} ${cx} ${cy}`;
     }
-    out += `<path d="${d}" stroke="${col}" stroke-width="${sw}"${n.pending ? ' stroke-dasharray="4 4"' : ''}/>`;
+    out += `<path data-c="${id}" d="${d}" stroke="${col}" stroke-width="${sw}"${n.pending ? ' stroke-dasharray="4 4"' : ''}/>`;
   }
   edgesSvg.innerHTML = out;
 }
@@ -1134,7 +1191,7 @@ document.addEventListener('paste', e => {
   e.preventDefault();
   const cd = e.clipboardData, text = cd ? cd.getData('text/plain') : '';
   if (focusArea === 'stage' && (noteSel.size || stageSelected)) { if (text.trim()) stagePaste(text); else toast('Only text can be pasted into the staging area.'); return; }
-  if (!text.trim()) { toast([...(cd ? cd.items : [])].some(i => i.type.startsWith('image/')) ? 'Image import comes in the next version.' : 'Paste of this type is not supported.'); return; }
+  if (!text.trim()) { toast([...(cd ? cd.items : [])].some(i => i.type.startsWith('image/')) ? 'To bring in an image, use File > Import: Claude reads its structure.' : 'Paste of this type is not supported.'); return; }
   if (!sel.length) { toast('Select a node to paste into.'); return; }
   const list = parseOutline(text); if (!list.length) { toast('Nothing to paste.'); return; }
   const target = sel[0];
@@ -1609,6 +1666,396 @@ function askConfirm(title, text, okLabel, fn) {
   dl.onclose = () => { if (dl.returnValue === 'ok') fn(); };
 }
 
+/* ---------- File menu: import and export ---------- */
+const APP_VERSION = (document.querySelector('meta[name=structuremindmap-version]') || {}).content || '';
+function closeDrawer() { $('#drawer').classList.remove('open'); }
+const safeName = t => (String(t || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'map');
+const baseName = f => String(f || '').replace(/\.[^.]+$/, '').trim() || 'Imported map';
+async function getDownloads() { if (!window.claude || !window.claude.use) return null; try { return await window.claude.use('downloads'); } catch (e) { return null; } }
+// Saves a file: through Claude's download prompt when the page runs in Claude, otherwise as a normal browser download.
+async function saveFile(filename, data) {
+  const dl = await getDownloads();
+  if (dl) {
+    try { await dl.save({ filename, data }); return true; }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') return false;
+      toast(c === 'rate_limited' ? 'A save is already waiting for an answer. Try again in a moment.' : c === 'host_unavailable' ? 'Files can’t be saved in this app. Open the map in a browser to export.' : 'The file couldn’t be saved here.');
+      return false;
+    }
+  }
+  const blob = data instanceof Blob ? data : new Blob([data]), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 20000);
+  return true;
+}
+
+/* -- building export content -- */
+function hasOpenSuggestions(ids) {
+  const rec = id => { const n = N(id); if (n.pending || n.sug) return true; return n.children.some(rec); };
+  return ids.some(rec);
+}
+// Plain tree of the given branches, leaving out suggested additions; parents' done state follows their children.
+function exportTrees(ids) {
+  const memo = new Map(), ck = !!cur.checklist;
+  const rec = (id, top) => { const n = N(id); return { text: n.text, color: okColor(n.color) ? n.color : top ? effColor(id) : null, collapsed: !!n.collapsed, checked: ck ? isChecked(id, memo) : !!n.checked, children: n.children.filter(c => !N(c).pending).map(c => rec(c, false)) }; };
+  return ids.filter(id => N(id) && !N(id).pending).map(id => rec(id, true));
+}
+// One root for the export: the single selected branch, or the map's name above several.
+function exportRoot(ids) {
+  const trees = exportTrees(ids);
+  if (trees.length === 1) return trees[0];
+  return { text: mapName(cur), color: null, collapsed: false, checked: false, children: trees };
+}
+function treeToMarkdown(root, ck) {
+  const lines = [];
+  const rec = (t, d) => { lines.push('  '.repeat(d) + '- ' + (ck ? (t.checked ? '[x] ' : '[ ] ') : '') + t.text.replace(/\s*\n\s*/g, ' ')); t.children.forEach(c => rec(c, d + 1)); };
+  rec(root, 0); return lines.join('\n') + '\n';
+}
+const xmlEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\n/g, '&#10;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+function treeToOpml(root, title, ck) {
+  const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<opml version="2.0">', '  <head>', `    <title>${xmlEsc(title)}</title>`, `    <dateCreated>${new Date().toUTCString()}</dateCreated>`, '  </head>', '  <body>'];
+  const rec = (t, d) => {
+    const pad = '  '.repeat(d + 2), attrs = `text="${xmlEsc(t.text)}"` + (ck && t.checked ? ' _status="checked"' : '');
+    if (!t.children.length) { out.push(`${pad}<outline ${attrs}/>`); return; }
+    out.push(`${pad}<outline ${attrs}>`); t.children.forEach(c => rec(c, d + 1)); out.push(`${pad}</outline>`);
+  };
+  rec(root, 0); out.push('  </body>', '</opml>'); return out.join('\n') + '\n';
+}
+function mapFromTree(root, title) {
+  const m = makeMap(root.text); const prev = cur; cur = m;
+  N(m.rootId).color = root.color; N(m.rootId).checked = root.checked;
+  const rec = (pid, kids) => kids.forEach(k => { const id = addNode(pid, k.text); const n = N(id); n.color = k.color; n.checked = !k.children.length && k.checked; n.collapsed = k.collapsed; rec(id, k.children); });
+  rec(m.rootId, root.children); cur = prev;
+  if (title && title !== root.text) m.name = title;
+  return m;
+}
+function exportMapObject(scope) {
+  if (scope === 'all') {
+    const m = clone(cur);
+    const drop = id => { const n = m.nodes[id]; if (!n) return; n.children.forEach(drop); delete m.nodes[id]; };
+    for (const id of Object.keys(m.nodes)) { const n = m.nodes[id]; if (n && n.pending) { drop(id); const p = m.nodes[n.parent]; if (p) p.children = p.children.filter(c => c !== id); } }
+    for (const id in m.nodes) { delete m.nodes[id].sug; m.nodes[id].pending = false; m.nodes[id].children = m.nodes[id].children.filter(c => m.nodes[c]); }
+    delete m.rev; return m;
+  }
+  const m = mapFromTree(exportRoot(topLevel(sel)), ''); m.layout = cur.layout; m.checklist = !!cur.checklist; return m;
+}
+
+/* -- image export: draws the map as it is laid out on screen -- */
+function textLines(span) {
+  const node = span && span.firstChild; if (!node || node.nodeType !== 3) return [];
+  const s = node.data, r = document.createRange(), lines = []; let line = null;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '\n') { line = null; continue; }
+    r.setStart(node, i); r.setEnd(node, i + 1);
+    const rs = r.getClientRects(), rc = rs[rs.length - 1]; if (!rc) continue;
+    if (!line || Math.abs(rc.top - line.top) > rc.height / 2) { line = { top: rc.top, left: rc.left, text: '' }; lines.push(line); }
+    line.text += s[i];
+  }
+  return lines;
+}
+function wrapCanvasText(ctx, text, maxW) {
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    let lineTxt = '';
+    for (const word of para.split(/(\s+)/)) {
+      const tryTxt = lineTxt + word;
+      if (ctx.measureText(tryTxt).width <= maxW || !lineTxt.trim()) { lineTxt = tryTxt; continue; }
+      out.push(lineTxt.trimEnd()); lineTxt = word.trimStart();
+    }
+    out.push(lineTxt.trimEnd());
+  }
+  return out;
+}
+async function renderMapCanvas(ids, withStage) {
+  if (editing) commitEdit();
+  render();
+  try { await document.fonts.ready; } catch (e) { }
+  const include = new Set();
+  const rec = id => { if (!els.has(id)) return; include.add(id); const n = N(id); if (!n.collapsed) n.children.forEach(rec); };
+  (ids || [cur.rootId]).forEach(rec);
+  const z = view.z;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const id of include) { const p = pos[id]; minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x + p.w); maxY = Math.max(maxY, p.y + p.h); }
+  const stageNotes = withStage ? notes().filter(n => n.text.trim()) : [];
+  const NS = 150, NG = 12;
+  let stageBox = null;
+  if (stageNotes.length) {
+    const rows = Math.ceil(stageNotes.length / 2), w = NS * 2 + NG, h = 30 + rows * (NS + NG) - NG;
+    stageBox = { x: minX - 72 - w, y: (minY + maxY) / 2 - h / 2, w, h };
+    minX = stageBox.x; minY = Math.min(minY, stageBox.y); maxY = Math.max(maxY, stageBox.y + stageBox.h);
+  }
+  const pad = 40, W = maxX - minX + pad * 2, H = maxY - minY + pad * 2;
+  const scale = Math.max(0.25, Math.min(2, Math.sqrt(64e6 / (W * H)), 16000 / W, 16000 / H));
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(W * scale); cv.height = Math.ceil(H * scale); cv.dataset.cssw = W; cv.dataset.cssh = H;
+  const ctx = cv.getContext('2d');
+  ctx.scale(scale, scale);
+  ctx.fillStyle = getComputedStyle(document.body).backgroundColor || '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.translate(pad - minX, pad - minY);
+  // connectors
+  edgesSvg.querySelectorAll('path').forEach(pth => {
+    const c = pth.dataset.c; if (!include.has(c) || !include.has(N(c).parent)) return;
+    const cs = getComputedStyle(pth); ctx.strokeStyle = cs.stroke; ctx.lineWidth = parseFloat(pth.getAttribute('stroke-width')) || 1.4;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(new Path2D(pth.getAttribute('d')));
+  });
+  // nodes
+  const drawLine = (txt, cs, x, top) => {
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; ctx.fillStyle = cs.color;
+    const asc = ctx.measureText('Hg').fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.93;
+    ctx.textBaseline = 'alphabetic'; ctx.fillText(txt, x, top + asc);
+  };
+  for (const id of include) {
+    const el = els.get(id), p = pos[id], cs = getComputedStyle(el), er = el.getBoundingClientRect();
+    const cv2 = r => ({ x: p.x + (r.left - er.left) / z, y: p.y + (r.top - er.top) / z, w: r.width / z, h: r.height / z });
+    const rad = parseFloat(cs.borderTopLeftRadius) || 0, bg = cs.backgroundColor;
+    ctx.save();
+    if (el.classList.contains('d0')) { ctx.shadowColor = 'rgba(20,30,50,.16)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4; }
+    if (bg && !/rgba\(.*,\s*0\)$|transparent/.test(bg)) { ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, rad); ctx.fill(); }
+    ctx.restore();
+    const bt = parseFloat(cs.borderTopWidth) || 0, bb = parseFloat(cs.borderBottomWidth) || 0;
+    if (bt > 0) { ctx.strokeStyle = cs.borderTopColor; ctx.lineWidth = bt; ctx.beginPath(); ctx.roundRect(p.x + bt / 2, p.y + bt / 2, p.w - bt, p.h - bt, Math.max(0, rad - bt / 2)); ctx.stroke(); }
+    else if (bb > 0) { ctx.fillStyle = cs.borderBottomColor; ctx.fillRect(p.x, p.y + p.h - bb, p.w, bb); }
+    const t = el.querySelector('.t'), tcs = getComputedStyle(t);
+    ctx.save(); ctx.globalAlpha = parseFloat(tcs.opacity) || 1;
+    for (const ln of textLines(t)) { const q = cv2({ left: ln.left, top: ln.top, width: 0, height: 0 }); drawLine(ln.text.replace(/\s+$/, ''), tcs, q.x, q.y); }
+    ctx.restore();
+    const prog = el.querySelector('.prog');
+    if (prog) { const pcs = getComputedStyle(prog), q = cv2(prog.getClientRects()[0] || prog.getBoundingClientRect()); ctx.save(); ctx.globalAlpha = parseFloat(pcs.opacity) || 1; drawLine(prog.textContent, pcs, q.x, q.y + (q.h - parseFloat(pcs.lineHeight || pcs.fontSize)) / 2); ctx.restore(); }
+    const ck = el.querySelector('.ck');
+    if (ck) {
+      const kcs = getComputedStyle(ck), q = cv2(ck.getBoundingClientRect()), on = ck.classList.contains('on');
+      ctx.save(); ctx.globalAlpha = parseFloat(kcs.opacity) || 1; ctx.beginPath(); ctx.roundRect(q.x + 0.75, q.y + 0.75, q.w - 1.5, q.h - 1.5, 4);
+      if (on) { ctx.fillStyle = kcs.backgroundColor; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x + q.w * 0.27, q.y + q.h * 0.52); ctx.lineTo(q.x + q.w * 0.44, q.y + q.h * 0.68); ctx.lineTo(q.x + q.w * 0.74, q.y + q.h * 0.36); ctx.stroke(); }
+      else { ctx.strokeStyle = kcs.borderTopColor; ctx.lineWidth = 1.5; ctx.stroke(); }
+      ctx.restore();
+    }
+  }
+  // staging notes
+  if (stageBox) {
+    const bcs = getComputedStyle(document.body), fam = bcs.fontFamily;
+    ctx.font = `600 13px ${fam}`; ctx.textBaseline = 'top'; ctx.fillStyle = getComputedStyle($('.fsub')).color || '#5d6577';
+    ctx.fillText('Staging notes', stageBox.x, stageBox.y);
+    const cols = ['#fff27a', '#ffe76a', '#fff58f'];
+    stageNotes.forEach((n, i) => {
+      const x = stageBox.x + (i % 2) * (NS + NG), y = stageBox.y + 30 + Math.floor(i / 2) * (NS + NG);
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; ctx.fillStyle = cols[i % 3]; ctx.fillRect(x, y, NS, NS); ctx.restore();
+      ctx.font = `400 13px ${fam}`; ctx.fillStyle = '#2b2a1d'; ctx.textBaseline = 'top';
+      const lines = wrapCanvasText(ctx, n.text, NS - 22), maxL = Math.floor((NS - 20) / 18);
+      lines.slice(0, maxL).forEach((l, k) => ctx.fillText(k === maxL - 1 && lines.length > maxL ? l.replace(/\s*\S{0,3}$/, '') + '…' : l, x + 11, y + 11 + k * 18));
+    });
+  }
+  return cv;
+}
+const canvasBlob = (cv, type, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('blob')), type, q));
+// A one-page PDF holding the map as a JPEG image.
+async function canvasToPdf(cv) {
+  const jpg = new Uint8Array(await (await canvasBlob(cv, 'image/jpeg', 0.92)).arrayBuffer());
+  let pw = (parseFloat(cv.dataset.cssw) || cv.width) * 0.75, ph = (parseFloat(cv.dataset.cssh) || cv.height) * 0.75;
+  const fitK = Math.min(1, 14400 / pw, 14400 / ph); pw *= fitK; ph *= fitK;
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; add(`${n} 0 obj\n`); body(); add('\nendobj\n'); };
+  add('%PDF-1.4\n%âãÏÓ\n');
+  const content = `q ${pw.toFixed(2)} 0 0 ${ph.toFixed(2)} 0 0 cm /Im0 Do Q`;
+  obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => add('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw.toFixed(2)} ${ph.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4, () => { add(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); add(jpg); add('\nendstream'); });
+  obj(5, () => add(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+  const xref = len;
+  add(`xref\n0 6\n0000000000 65535 f \n` + [1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+// Minimal zip (stored, no compression) so an OPML file can pass through Claude's download prompt, which doesn't take .opml.
+function zipOne(name, text) {
+  const data = new TextEncoder().encode(text), fn = new TextEncoder().encode(name);
+  let crc = -1; for (let i = 0; i < data.length; i++) { crc ^= data[i]; for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1)); } crc = (crc ^ -1) >>> 0;
+  const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, fn.length, true);
+  const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, fn.length, true);
+  const cdOff = 30 + fn.length + data.length, cdLen = 46 + fn.length;
+  const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, 1, true); end.setUint16(10, 1, true); end.setUint32(12, cdLen, true); end.setUint32(16, cdOff, true);
+  return new Blob([lh.buffer, fn, data, ch.buffer, fn, end.buffer], { type: 'application/zip' });
+}
+
+/* -- export dialog -- */
+function openExport() {
+  if (editing) commitEdit(); closeDrawer();
+  const ids = topLevel(sel).filter(id => N(id));
+  $('#expScope').style.display = ids.length ? '' : 'none';
+  $('#expSelLbl').textContent = ids.length === 1 ? `Selected branch: ${N(ids[0]).text.replace(/\s+/g, ' ').slice(0, 40)}` : `${ids.length} selected branches`;
+  document.querySelector(`input[name=expScope][value=${ids.length ? 'sel' : 'all'}]`).checked = true;
+  syncExportDlg(); $('#expDlg').showModal();
+}
+function syncExportDlg() {
+  const fmt = document.querySelector('input[name=expFmt]:checked').value, image = fmt === 'png' || fmt === 'pdf';
+  $('#expStageRow').style.display = image && notes().some(n => n.text.trim()) ? '' : 'none';
+  const scopeSel = $('#expScope').style.display !== 'none' && document.querySelector('input[name=expScope]:checked').value === 'sel';
+  const ids = scopeSel ? topLevel(sel) : [cur.rootId], open = hasOpenSuggestions(ids);
+  $('#expNote').textContent = image && open ? 'Keep or remove Claude’s suggestions first: images show the map without open suggestions.' :
+    open ? 'Claude’s open suggestions are left out of the file.' : fmt === 'json' && !scopeSel ? 'Includes positions, colours, layout, ticks and staging notes.' : image ? 'Collapsed branches stay collapsed in the image.' : '';
+  $('#expGo').disabled = image && open;
+}
+document.querySelectorAll('#expDlg input').forEach(i => i.addEventListener('change', syncExportDlg));
+$('#exportBtn').onclick = openExport;
+$('#expGo').addEventListener('click', e => { e.preventDefault(); doExport(); });
+async function doExport() {
+  const fmt = document.querySelector('input[name=expFmt]:checked').value;
+  const scope = $('#expScope').style.display !== 'none' && document.querySelector('input[name=expScope]:checked').value === 'sel' ? 'sel' : 'all';
+  const ids = scope === 'sel' ? topLevel(sel).filter(id => N(id)) : [cur.rootId];
+  const name = safeName(scope === 'sel' && ids.length === 1 ? N(ids[0]).text : mapName(cur));
+  $('#expDlg').close('go');
+  let ok = false;
+  try {
+    if (fmt === 'json') {
+      const payload = { format: 'structuremindmap', version: 1, app: APP_VERSION, exported: new Date().toISOString(), map: exportMapObject(scope) };
+      ok = await saveFile(name + '.json', JSON.stringify(payload, null, 2));
+    } else if (fmt === 'md') {
+      ok = await saveFile(name + '.md', treeToMarkdown(exportRoot(ids), !!cur.checklist));
+    } else if (fmt === 'opml') {
+      const xml = treeToOpml(exportRoot(ids), scope === 'sel' ? name : mapName(cur), !!cur.checklist);
+      if (await getDownloads()) { if (await saveFile(name + '.zip', zipOne(name + '.opml', xml))) { toast('Saved as a zip: unzip it to get the .opml file.'); return; } }
+      else ok = await saveFile(name + '.opml', xml);
+    } else {
+      const withStage = $('#expStageRow').style.display !== 'none' && $('#expStage').checked;
+      toast('Drawing the image…');
+      const cv = await renderMapCanvas(scope === 'sel' ? ids : null, withStage);
+      if (fmt === 'png') ok = await saveFile(name + '.png', await canvasBlob(cv, 'image/png'));
+      else ok = await saveFile(name + '.pdf', await canvasToPdf(cv));
+    }
+    if (ok) toast('Exported.');
+  } catch (err) { console.error(err); toast('Export failed. Try a smaller selection or another format.'); }
+}
+
+/* -- import -- */
+let impTarget = null;
+function openImport() {
+  if (editing) commitEdit(); closeDrawer();
+  impTarget = sel.find(id => N(id)) || null;
+  $('#impWhere').style.display = impTarget ? '' : 'none';
+  if (impTarget) $('#impSelName').textContent = '"' + N(impTarget).text.replace(/\s+/g, ' ').slice(0, 40) + '"';
+  document.querySelector('input[name=impTgt][value=map]').checked = true;
+  $('#impFile').value = ''; $('#impDlg').showModal();
+}
+$('#importBtn').onclick = openImport;
+$('#impPick').onclick = () => $('#impFile').click();
+$('#impFile').onchange = () => { const f = $('#impFile').files[0]; if (f) startImport(f, impChoice()); };
+const impChoice = () => impTarget && document.querySelector('input[name=impTgt]:checked').value === 'branch' ? impTarget : null;
+const drop = $('#impDrop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) startImport(f, impChoice()); });
+// A file dropped anywhere on the window opens as a new map.
+window.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+window.addEventListener('drop', e => { if (!e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); if (document.querySelector('dialog[open]')) return; startImport(e.dataTransfer.files[0], null); });
+function fileKind(f) {
+  const n = (f.name || '').toLowerCase(), t = f.type || '';
+  if (/\.json$/.test(n) || t === 'application/json') return 'json';
+  if (/\.(opml|xml)$/.test(n) || /xml|opml/.test(t)) return 'opml';
+  if (/\.(png|jpe?g|webp|gif)$/.test(n) || t.startsWith('image/')) return 'image';
+  if (/\.(md|markdown|txt|text)$/.test(n) || t.startsWith('text/')) return 'text';
+  return null;
+}
+async function startImport(file, target) {
+  if ($('#impDlg').open) $('#impDlg').close('cancel');
+  const kind = fileKind(file);
+  if (!kind) { toast('That file type can’t be imported. Use .json, .opml, .md, .txt or an image.'); return; }
+  if (file.size > 30 * 1024 * 1024) { toast('The file is too large to import.'); return; }
+  try {
+    if (kind === 'json') await importJson(await file.text(), file.name);
+    else if (kind === 'opml') importList(parseOpml(await file.text()), file.name, target);
+    else if (kind === 'text') importList(parseOutline(await file.text()), file.name, target);
+    else await importImage(file, target);
+  } catch (err) { if (!(err && err.userMsg)) console.error(err); toast(err && err.userMsg || 'The file couldn’t be read.'); }
+}
+function openNewMap(m, msg) { maps[m.id] = m; switchMap(m.id); scheduleSave(); fit(); toast(msg); }
+// Rebuilds an imported map from its root, keeping only well-formed nodes and values.
+function sanitizeMap(raw) {
+  if (!valid(raw)) throw { userMsg: 'This JSON file isn’t a StructureMindMap map.' };
+  const nodes = {}, seen = new Set(); let count = 0;
+  const num = v => typeof v === 'number' && isFinite(v) ? v : null;
+  const rec = (id, parent) => {
+    const s = raw.nodes[id]; if (!s || typeof s !== 'object' || seen.has(id) || ++count > 20000) return null;
+    seen.add(id);
+    const n = mk(id, parent, String(s.text == null ? '' : s.text).slice(0, 5000));
+    n.color = okColor(s.color) ? s.color : null; n.collapsed = !!s.collapsed; n.checked = !!s.checked;
+    n.x = num(s.x); n.y = num(s.y); n.side = s.side === -1 || s.side === 0 ? s.side : 1;
+    nodes[id] = n;
+    n.children = (Array.isArray(s.children) ? s.children : []).filter(c => typeof c === 'string' && rec(c, id));
+    return n;
+  };
+  rec(raw.rootId, null);
+  const m = makeMap(nodes[raw.rootId].text);
+  m.rootId = raw.rootId; m.nodes = nodes;
+  m.layout = ['mindmap', 'tree', 'sitemap'].includes(raw.layout) ? raw.layout : 'mindmap';
+  m.checklist = !!raw.checklist; m.numbering = !!raw.numbering;
+  if (typeof raw.name === 'string' && raw.name.trim()) m.name = raw.name.slice(0, 200);
+  m.staging = (Array.isArray(raw.staging) ? raw.staging : []).filter(x => x && typeof x.text === 'string').slice(0, 2000).map(x => ({ id: 's' + uid(), text: x.text.slice(0, 5000) }));
+  if (Object.values(nodes).some(n => n.x == null)) nodes[m.rootId].x = null;
+  return m;
+}
+async function importJson(text, fname) {
+  let obj; try { obj = JSON.parse(text); } catch (e) { throw { userMsg: 'This JSON file couldn’t be read.' }; }
+  const raw = obj && obj.format === 'structuremindmap' ? obj.map : obj;
+  const m = sanitizeMap(raw);
+  openNewMap(m, `Imported "${mapName(m).slice(0, 60)}" as a new map.`);
+}
+function parseOpml(text) {
+  const doc = new DOMParser().parseFromString(text, 'text/xml');
+  if (doc.querySelector('parsererror')) throw { userMsg: 'This OPML file couldn’t be read.' };
+  const body = doc.querySelector('body'); if (!body) throw { userMsg: 'This file has no OPML outline.' };
+  const list = []; let count = 0;
+  const rec = (el, level) => { for (const o of el.children) { if (o.localName !== 'outline' || ++count > 20000) continue; const t = (o.getAttribute('text') ?? o.getAttribute('title') ?? '').trim(); const st = (o.getAttribute('_status') || '').toLowerCase(); if (t) { list.push({ level, text: t.slice(0, 5000), checked: st === 'checked' || o.getAttribute('_complete') === 'true' ? true : null }); rec(o, level + 1); } else rec(o, level); } };
+  rec(body, 0);
+  const title = (doc.querySelector('head > title') || {}).textContent;
+  list.title = title && title.trim();
+  return list;
+}
+// Turns a levelled list into a new map (one top item becomes the central node) or adds it under the target node.
+function importList(list, fname, target) {
+  if (!list.length) { toast('No outline found in that file.'); return; }
+  if (target && N(target)) {
+    commit(() => { insertOutline(target, list, false); N(target).collapsed = false; if (list.some(i => i.checked)) cur.checklist = true; });
+    toast(list.length === 1 ? 'Added 1 node.' : `Added ${list.length} nodes.`); return;
+  }
+  const tops = list.filter(i => i.level === 0).length;
+  const title = tops === 1 ? list[0].text : (list.title || baseName(fname));
+  const items = tops === 1 ? list.slice(1).map(i => ({ ...i, level: i.level - 1 })) : list;
+  const m = makeMap(title); const prev = cur; cur = m;
+  insertOutline(m.rootId, items, false); cur = prev;
+  if (list.some(i => i.checked != null)) m.checklist = true;
+  openNewMap(m, `Imported ${list.length} nodes as a new map.`);
+}
+async function shrinkImage(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+  if (k === 1 && file.size < 3.5e6 && /png|jpe?g|webp/.test(file.type)) return file;
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+  return canvasBlob(c, 'image/jpeg', 0.9);
+}
+async function importImage(file, target) {
+  const s = await getSample();
+  if (!s) { toast('Reading images needs Claude: open this page in Claude.'); return; }
+  try { if (typeof s.limits === 'function' && !(await s.limits()).images) { toast('Claude can’t read images in this view.'); return; } } catch (e) { }
+  if (aiBusy) { toast('Claude is busy with another request.'); return; }
+  aiBusy = true; updateUI(); toast('Claude is reading the image…');
+  try {
+    const img = await shrinkImage(file);
+    const prompt = `The attached image shows a mind map, outline, sitemap, diagram, sketch or handwritten notes.
+Transcribe its structure as a nested Markdown list: "- " before each item and two spaces of indentation per level.
+The first top-level item is the central topic or title; everything else goes under it in the order of the image.
+Keep the wording and language of the image. Mark ticked checklist items with [x]. Leave out decoration and anything that isn't part of the structure.
+If the image has no readable structure, reply with exactly: NONE
+Return only the list.`;
+    const r = await s(prompt, { images: [img], modelTier: 'default' });
+    const text = String(r && r.text || '').replace(/^```[a-z]*\n?|```$/gm, '').trim();
+    const list = text === 'NONE' ? [] : parseOutline(text);
+    if (!list.length) { toast('Claude found no structure in that image.'); return; }
+    if (target && N(target)) {
+      commit(() => { insertOutline(target, list, true); N(target).collapsed = false; });
+      toast('Review the suggestions: keep or remove each one, or use Accept all.');
+    } else importList(list, file.name, null);
+  } catch (e) { aiError(e); } finally { aiBusy = false; updateUI(); }
+}
+
 /* ---------- storage ---------- */
 // Every change is written at once to a copy in this browser, then to the Claude account. On load the two are merged
 // (newest version of each map wins), so a reload or a failed account save never drops a map.
@@ -1841,7 +2288,7 @@ initStore().catch(() => { maps = store.localOk ? readLocalAll() : {}; store.mode
 
 /* ---------- tooltips for toolbar and panel buttons ---------- */
 const TIPS = {
-  mapsBtn: ['Your maps', 'Open, create, rename and delete maps'],
+  mapsBtn: ['File', 'New map, import, export and your maps'],
   mapTitle: ['Rename this map', 'Click to edit the name'],
   expandBtn: ['Expand', 'Claude suggests child ideas for the selected nodes', 'Select a node first'],
   genBtn: ['Generate', 'Claude turns pasted text into a branch or a new map'],
@@ -1864,7 +2311,9 @@ const TIPS = {
   stageClose: ['Hide the staging area', 'Show it again with the Notes button'],
   chatPurge: ['Purge chat history', "Delete this map's chat messages"],
   chatClose: ['Close the chat', ''],
-  newMapBtn: ['New map', 'Start an empty map']
+  newMapBtn: ['New map', 'Start an empty map'],
+  importBtn: ['Import', 'JSON, OPML, Markdown or text, or an image Claude reads'],
+  exportBtn: ['Export', 'JSON, Markdown, OPML, PNG or PDF']
 };
 const LAYOUT_TIPS = { mindmap: ['Mind map', 'Re-arranges the map once: branches on both sides of the centre'], tree: ['Tree', 'Re-arranges the map once: left to right'], sitemap: ['Sitemap', 'Re-arranges the map once: first level side by side, the rest stacked below'] };
 let claudeMissing = false;

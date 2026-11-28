@@ -2,7 +2,7 @@
 
 Nov 26, 2026 · @Henri Block
 
-This spec describes StructureMindMap v2.8 as built on 26 Nov 2026. Items marked *Planned* are not built yet.
+This spec describes StructureMindMap v2.9.0 as built on 29 Nov 2026. Items marked *Planned* are not built yet.
 
 ## Overview
 
@@ -13,12 +13,13 @@ StructureMindMap is a minimal mind-mapping and information-architecture tool bui
 - **Language:** English UI. Content in English or Finnish. Claude writes node text in the language of the surrounding nodes and replies in the language the user writes in.
 - **Scale:** usually under 100 nodes per map, but must stay usable with several hundred. No hard node limit.
 
-**Distribution:** every user runs their own copy of the artifact, so Claude features use their own plan and maps save to their own account. A shared link to someone else's copy opens the editor only, because Claude features and account saving don't work for people other than the owner. The repo is also a Claude plugin marketplace: users add `Hablock/StructureMindMap` under Customize > Plugins, install the StructureMindMap plugin, and say "Set up StructureMindMap". Its skill publishes the bundled index.html as the user's own artifact with the sample, db and user capabilities. "Update StructureMindMap" republishes the same artifact, so maps are kept. The version is stored in a `structuremindmap-version` meta tag and in the plugin manifest; `scripts/release.sh` sets both and copies index.html into the plugin.
+**Distribution:** every user runs their own copy of the artifact, so Claude features use their own plan and maps save to their own account. A shared link to someone else's copy opens the editor only, because Claude features and account saving don't work for people other than the owner. The repo is also a Claude plugin marketplace: users add `Hablock/StructureMindMap` under Customize > Plugins, install the StructureMindMap plugin, and say "Set up StructureMindMap". Its skill publishes the bundled index.html as the user's own artifact with the sample (with images), db, user and downloads capabilities. "Update StructureMindMap" republishes the same artifact, so maps are kept. The version is stored in a `structuremindmap-version` meta tag and in the plugin manifest; `scripts/release.sh` sets both and copies index.html into the plugin.
 
 ## Version history
 
 | Version | Changes |
 | --- | --- |
+| v2.9.0 | File menu replaces the maps menu: New map, Import, Export and Your maps. Import from JSON, OPML, Markdown or text, and images read by Claude. Export to JSON, Markdown, OPML, PNG and PDF |
 | v2.8 | Auto-save rebuilt: every change is written at once to a backup copy in the browser, then to the Claude account with retries; on load the two are merged so a reload or failed save no longer loses maps. A new map's name is selected for typing. The version number shows in the shortcuts list. A Claude plugin installs and updates the app |
 | v2.7.3 | Shortcuts help grouped under headings with dividers (Adding and editing, Selecting and moving, Clipboard and history, View, Tools) and more space between rows |
 | v2.7.2 | Fix: primary dialog buttons (Close, Delete, Generate) turn dark with white text on hover instead of dark on dark |
@@ -171,7 +172,7 @@ Checklist mode is turned on and off per map with the Checklist button in the too
 
 ## Maps
 
-- The maps list (menu button, top left) opens, creates, renames and deletes maps. Deleting asks for confirmation and also deletes the map's chat history.
+- The File menu (top left) has New map, Import, Export and the list of your maps, where maps are opened, renamed and deleted. Deleting asks for confirmation and also deletes the map's chat history.
 - Rename by clicking the map name in the header, or with the pencil button or a double-click in the maps list. Enter or leaving the field saves, Escape cancels, an empty name restores the default.
 - A map's name is separate from its central node. Until renamed, it follows the central node's text. Renaming is not part of undo.
 - The first visit creates a welcome map that explains the controls.
@@ -188,7 +189,7 @@ Paste and copy are symmetric, so a branch can go into a Claude chat as text and 
 | One node | Content becomes children of that node, after existing children |
 | Several nodes | Content goes under the first selected node only |
 | Nothing | Nothing is created; a short message asks to select a node |
-| Image | Not yet: a message says image import comes in a later version |
+| Image | Nothing is pasted; a message points to File > Import, where Claude reads images |
 | Staging area | Content becomes notes; several lines ask: one note, or one note per line |
 
 **Text parsing**
@@ -210,7 +211,7 @@ Claude never changes the map directly. Every change arrives as a suggestion that
 | Expand | Built | Suggests 3 to 5 child ideas for each selected node (up to 5 nodes) |
 | Generate | Built | Turns pasted text into a branch under the selected node, or a new map |
 | Restructure, summarize, translate | Through chat | No separate buttons; ask in the chat |
-| Read image | *Planned* | Converts a photo, sketch or screenshot of a map into nodes |
+| Read image | Built | In File > Import: reads a photo, sketch or screenshot of a map into nodes |
 
 **Chat panel**
 
@@ -236,19 +237,33 @@ Claude never changes the map directly. Every change arrives as a suggestion that
 
 ## Import and export
 
-*Planned.* Nothing in this section is built yet.
+Both are in the File menu.
 
 | Format | Import | Export | Keeps |
 | --- | --- | --- | --- |
-| JSON | Yes | Yes | Everything: structure, positions, colours, layout, checked states, staging notes |
-| OPML | Yes | Yes | Structure; opens in XMind, MindNode and most mind-map tools |
-| Markdown | Yes | Yes | Structure as a nested list; numbers when sitemap numbering is on |
-| Image (PNG, JPG) | Yes, through Claude | PNG | Import: structure read by Claude. Export: the map as rendered |
-| PDF | No | Yes | The map as rendered |
+| JSON | Yes | Yes | Everything: structure, positions, colours, layout, checklist state and ticks, collapsed branches, staging notes |
+| Markdown or text (.md, .txt) | Yes | Yes (.md) | Structure as a nested list; `[x]` and `[ ]` boxes when checklist mode is on |
+| OPML (.opml, .xml) | Yes | Yes | Structure, for other mind-map and outliner apps; ticks as `_status="checked"` |
+| Image (PNG, JPEG, WebP, GIF) | Yes, read by Claude | PNG | Import: the structure Claude reads. Export: the map as laid out on screen |
+| PDF | No | Yes | The map as laid out on screen, as an image on one page |
 
-- When something is selected, export asks whether to export the selection or the whole map.
-- PDF and PNG exports ask whether to include the staging area.
-- Image import follows the clipboard paste rules. JSON, OPML and Markdown files open as a new map (assumption, to be confirmed).
+**Import**
+
+- File > Import opens a dialog: drop a file on it or choose one. A file dropped anywhere on the window opens as a new map.
+- JSON always opens as a new map. Other formats open as a new map, or, with a node selected and "Under the selected node" chosen, go under that node.
+- In a new map, a single top-level item becomes the central node; several top-level items go under a central node named after the OPML title or the file name.
+- Imported text and OPML become ordinary nodes, as with paste, and can be undone when added under a node. Ticked items turn checklist mode on.
+- Images: Claude reads the structure of a mind map, outline, sitemap, sketch or handwritten notes and returns it as a nested list. Under a selected node the result arrives as suggestions to keep or remove; as a new map it arrives as ordinary nodes. Large images are scaled to 2000 px before sending. Needs the page to be open in Claude.
+- JSON imports are checked and rebuilt from the central node: unknown fields, broken links and invalid colours are dropped. At most 20,000 nodes.
+- Positions in JSON are kept; maps from other formats are arranged once in the Mind map layout.
+
+**Export**
+
+- File > Export opens a dialog with the format, and, when something is selected, whether to export the whole map or the selected branches. Several selected branches go under a root named after the map.
+- PNG and PDF offer to include the staging notes, drawn as post-its to the left of the map.
+- Text formats leave out Claude's open suggestions. Images can't be exported while suggestions are open, because they show the map as drawn.
+- Images show the map as laid out, in the current light or dark theme, at up to twice screen resolution; collapsed branches stay collapsed.
+- In Claude, files are saved through Claude's download prompt. OPML is saved inside a .zip because that prompt doesn't accept .opml files. Outside Claude, files download directly.
 
 ## Data model and storage
 
@@ -288,6 +303,13 @@ Each map is saved as one document; its chat history is saved separately so a lon
 - Arrow keys in Sitemap follow tree order, not exactly what is visually above or below.
 - Clicking inside a dialog opened from the maps panel also closes the panel.
 
+**Import and export limits**
+
+- PDF export is one page holding an image of the map, so its text can't be selected or searched.
+- In Claude, OPML exports arrive as a .zip, because Claude's download prompt doesn't accept .opml files.
+- Image export follows the screen theme: a map exported in dark mode has a dark background.
+- Reading images and saving through Claude's download prompt have only been tested against a simulated Claude.
+
 ## Later features
 
 **Other later work**
@@ -296,6 +318,6 @@ Each map is saved as one document; its chat history is saved separately so a lon
 - Colour palettes
 - Search and other navigation for large maps
 - Version branching for Claude suggestions
-- Import and export formats, image import, sitemap numbering
+- Sitemap numbering
 
 **Out of scope for now:** mobile support and free manual positioning (dragging a node to an empty spot).

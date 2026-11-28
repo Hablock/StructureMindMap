@@ -9,7 +9,7 @@ StructureMindMap is a single-page mind-mapping app. This skill publishes it as a
 
 The app is the file `app/index.html` in this skill's folder. Its version is in the tag `<meta name="structuremindmap-version" content="X.Y.Z">` near the top of that file.
 
-The app needs three artifact capabilities: `sample` (asks Claude), `db` (saves maps) and `user` (identifies the viewer). Without them it still opens, but without Claude features or account saving.
+The app needs four artifact capabilities: `sample` with images (asks Claude, also to read imported images), `db` (saves maps), `user` (identifies the viewer) and `downloads` (saves exported files). The full declaration is `{"sample": {"images": true}, "db": {}, "user": {}, "downloads": true}`. Without them the app still opens, but without Claude features, account saving or exports.
 
 ## Before anything else
 
@@ -22,7 +22,7 @@ The app needs three artifact capabilities: `sample` (asks Claude), `db` (saves m
 ## Install
 
 1. Publish `app/index.html` from this skill's folder as a new artifact. Use the file's absolute path, served as `index.html`, with title `StructureMindMap` and icon `map`. Publish the file unchanged: don't edit, reformat or shorten it.
-2. Declare the capabilities `{"sample": {}, "db": {}, "user": {}}` for the new artifact. A new page is published first and declared second.
+2. Declare the capabilities `{"sample": {"images": true}, "db": {}, "user": {}, "downloads": true}` for the new artifact. A new page is published first and declared second.
 3. Give the user the link and say in one or two sentences what they have: their own copy, maps saved privately to their account, and Claude features on their plan. Mention that the ? button in the app lists the shortcuts.
 
 ## Update
@@ -30,8 +30,8 @@ The app needs three artifact capabilities: `sample` (asks Claude), `db` (saves m
 1. Read the version of the live artifact from its `structuremindmap-version` meta tag, and the version of `app/index.html` in this skill.
 2. If they're the same, tell the user they already have the latest version (give the number) and stop, unless they asked to reinstall.
 3. If the skill's copy is older than the live artifact, say so and stop: the plugin itself needs updating first (in Customize > Plugins, use Check for updates on the StructureMindMap marketplace).
-4. Otherwise republish the same artifact with `app/index.html` from this skill's folder, as a new version: pass the artifact's current version as the base version and keep the title and icon. Publish the file unchanged.
-5. Check the artifact's declared capabilities. If `sample`, `db` or `user` is missing, declare `{"sample": {}, "db": {}, "user": {}}`.
+4. Read the artifact's declared capabilities. If any of the four is missing, or `sample` lacks images, declare the full set `{"sample": {"images": true}, "db": {}, "user": {}, "downloads": true}` now: a page gaining a capability is declared before its new code is published.
+5. Republish the same artifact with `app/index.html` from this skill's folder, as a new version: pass the artifact's current version as the base version and keep the title and icon. Publish the file unchanged.
 6. Tell the user the old and new version numbers and that their maps are kept. Suggest reloading the app if it's open.
 
 ## Opening the app

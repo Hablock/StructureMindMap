@@ -16,6 +16,7 @@ Each person uses it with their own Claude account. Claude features run on that a
 - **Expand and Generate:** Claude suggests child ideas for selected nodes, or turns pasted text into a branch or a new map.
 - **Checklist mode:** tick nodes off. Parents complete when all their children are done, and progress counts show on parents.
 - **Clipboard:** paste indented lists, Markdown or numbered outlines as nested nodes. Copy gives an indented Markdown list.
+- **Import and export:** open JSON, OPML, Markdown or text files, or an image of a map that Claude reads. Export to JSON, Markdown, OPML, PNG or PDF.
 - **Auto-save:** every change is saved to your Claude account, with a backup copy in the browser.
 
 Press **?** in the app for all keyboard and mouse shortcuts.
@@ -58,7 +59,7 @@ Your version number is shown at the bottom of the shortcuts list (the **?** butt
 
 Download `index.html`, attach it in a new chat on claude.ai and send:
 
-> Publish this file unchanged as an artifact titled StructureMindMap. It uses the sample, db and user capabilities.
+> Publish this file unchanged as an artifact titled StructureMindMap. It uses the sample (with images), db, user and downloads capabilities.
 
 To update later, attach the new file and ask Claude to publish it as a new version of your existing StructureMindMap artifact. A newly published artifact starts with no maps.
 
@@ -72,4 +73,4 @@ Users only receive a plugin update when its version changes, so always release t
 
 ## Status
 
-Current version: v2.8. See `SPEC.md` for what's built, what's planned (import and export, sitemap numbering, image import) and known issues.
+Current version: v2.9.0. See `SPEC.md` for what's built, what's planned and known issues.
