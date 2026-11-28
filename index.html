@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="structuremindmap-version" content="2.9.0">
+<meta name="structuremindmap-version" content="2.10.1">
 <title>StructureMindMap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,17 +28,34 @@ button{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
 .brand b{font-weight:600;white-space:nowrap}
 .title{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:28vw;border:0;background:none;padding:6px 8px;border-radius:6px;cursor:text;font:inherit;text-align:left}
-.title:hover{background:var(--panel);color:var(--ink)}
+.title:hover{background:color-mix(in srgb,var(--ink) 7%,var(--panel));color:var(--ink)}
+.info{display:flex;align-items:center;gap:2px;min-width:0;background:var(--panel);border-radius:8px;padding:2px 10px 2px 2px;margin-left:6px}
+.info .title{color:var(--ink)}
 .title:focus-visible{outline:2px solid var(--accent)}
 .rn{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--accent);border-radius:6px;padding:5px 8px;width:min(320px,40vw);outline:none}
 #maplist .rn{width:100%;margin:4px 0}
 .grp{display:flex;align-items:center;gap:4px}
+.grp+.grp{border-left:1px solid var(--rule);padding-left:12px;margin-left:-2px}
+.menubar{display:flex;align-items:center;gap:2px}
+.mb{height:34px;padding:0 10px;border:0;background:none;border-radius:8px;cursor:pointer;font-weight:500}
+.mb:hover,.mb[aria-expanded=true]{background:var(--panel)}
+.menu{position:absolute;z-index:16;display:none;min-width:250px;padding:6px;background:var(--bg);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow)}
+.menu.open{display:grid}
+.menu button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:7px 10px;min-height:34px;border-radius:7px;cursor:pointer}
+.menu button>span:not(.tick){flex:1}
+.menu button:hover:not(:disabled),.menu button:focus-visible{background:var(--panel);outline:none}
+.menu button:disabled{color:var(--muted);opacity:.55;cursor:default}
+.menu kbd{font:inherit;font-size:12.5px;color:var(--muted)}
+.menu hr{border:0;border-top:1px solid var(--rule);margin:5px 4px}
+.menu .tick{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;opacity:.6;display:grid;place-items:center;flex:none}
+.menu [aria-checked=true] .tick{background:var(--ok);border-color:var(--ok);opacity:1}
+.menu [aria-checked=true] .tick::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
 .btn{height:34px;padding:0 11px;border:1px solid var(--rule);background:var(--bg);border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover:not(:disabled){background:var(--panel)}
 .btn:disabled{opacity:.45;cursor:default}
 .btn:focus-visible,.seg button:focus-visible,.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn.icon{width:34px;padding:0;justify-content:center}
-.btn.ai{border-color:color-mix(in srgb,var(--accent) 45%,var(--rule));color:var(--accent)}
+
 .seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
 .seg button{height:32px;padding:0 11px;border:0;background:none;cursor:pointer;white-space:nowrap}
 .seg button+button{border-left:1px solid var(--rule)}
@@ -86,7 +103,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #chatIn:focus{outline:2px solid var(--accent);outline-offset:1px}
 #chatForm .row{justify-content:space-between;align-items:center}
 #chatForm small{color:var(--muted);font-size:12px}
-.btn[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[aria-pressed=true]:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
 .node.sug-edit{border-style:dashed;border-color:#d99a1e;background:color-mix(in srgb,#d99a1e 11%,var(--bg));color:var(--ink)}
 .node.sug-move{border-style:dashed;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--bg));color:var(--ink)}
 .node.sug-del{border-style:dashed;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--bg));color:var(--ink)}
@@ -194,7 +212,8 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
 #tip.on{opacity:1}
 #tip kbd{font:inherit;opacity:.75}
 #toast{position:fixed;left:50%;top:62px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:30;display:none;max-width:90vw;box-shadow:var(--shadow)}
-@media(max-width:1780px){.hide-s{display:none}.brand b{display:none}.title{max-width:22vw}}
+@media(max-width:1780px){.brand b{display:none}.title{max-width:22vw}}
+@media(max-width:1480px){.hide-s{display:none}}
 @media(max-width:1360px){.title{max-width:15vw}#status{max-width:90px;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:900px){#status{display:none}}
 @media(max-width:760px){#mapTitle{display:none}}
@@ -204,34 +223,37 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
 <body>
 <div class="bar" role="toolbar" aria-label="Map tools">
   <div class="brand">
-    <button class="btn" id="mapsBtn" aria-label="File" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>File</span></button>
-    <b>StructureMindMap</b><button class="title" id="mapTitle" title="Rename map (click)"></button><span id="status" aria-live="polite"></span>
+    <div class="menubar" role="menubar" aria-label="Menus">
+      <button class="mb" id="mapsBtn" role="menuitem" aria-haspopup="true">File</button>
+      <button class="mb" id="editMenuBtn" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="editMenu">Edit</button>
+      <button class="mb" id="optMenuBtn" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="optMenu">Options</button>
+    </div>
+    <b>StructureMindMap</b><div class="info" role="group" aria-label="Current map"><button class="title" id="mapTitle" title="Rename map (click)"></button><span id="status" aria-live="polite"></span></div>
   </div>
   <div class="seg" role="group" aria-label="Layout">
     <button data-layout="mindmap" aria-pressed="true" title="Branches spread to both sides of the centre">Mind map</button>
     <button data-layout="tree" aria-pressed="false" title="Left to right tree">Tree</button>
     <button data-layout="sitemap" aria-pressed="false" title="First level side by side, the rest stacked below">Sitemap</button>
   </div>
-  <div class="grp">
-    <button class="btn ai" id="expandBtn" title="Claude suggests child ideas for the selected nodes">Expand</button>
-    <button class="btn ai" id="genBtn" title="Claude turns your text into a branch or a map">Generate</button>
-    <button class="btn" id="stageBtn" aria-pressed="true" title="Show or hide the staging area"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/></svg><span class="hide-s">Notes</span></button>
-    <button class="btn ai" id="chatBtn" aria-pressed="false" title="Chat with Claude about the map"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg>Chat</button>
+  <div class="grp" role="group" aria-label="Claude">
+    <button class="btn ai" id="expandBtn">Expand</button>
+    <button class="btn ai" id="genBtn">Generate</button>
   </div>
-  <div class="grp">
-    <button class="btn" id="checkBtn" aria-pressed="false" title="Checklist mode: tick nodes off"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg><span class="hide-s">Checklist</span></button>
-    <button class="btn" id="tidyBtn" title="Re-arrange the selected branch neatly"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h7M4 12h11M4 18h16"/></svg><span class="hide-s">Tidy</span></button>
-    <button class="btn" id="colorBtn" title="Node colour"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg><span class="hide-s">Colour</span></button>
-    <button class="btn icon" id="delBtn" title="Delete (Del)" aria-label="Delete"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
-    <button class="btn icon" id="undoBtn" title="Undo (Ctrl/Cmd+Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -6)"/></svg></button>
-    <button class="btn icon" id="redoBtn" title="Redo (Shift+Ctrl/Cmd+Z)" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12h2" transform="translate(0 -6)"/></svg></button>
-    <button class="btn" id="copyBtn" title="Copy the selection, or the whole map, as a nested list"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><span class="hide-s">Copy</span></button>
-    <button class="btn icon" id="helpBtn" title="Shortcuts" aria-label="Shortcuts">?</button>
+  <div class="grp" role="group" aria-label="Panels">
+    <button class="btn" id="stageBtn" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/></svg><span class="hide-s">Raw ideas</span></button>
+    <button class="btn ai" id="chatBtn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg>Chat</button>
   </div>
+  <div class="grp" role="group" aria-label="Appearance">
+    <button class="btn" id="tidyBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h7M4 12h11M4 18h16"/></svg><span class="hide-s">Tidy</span></button>
+    <button class="btn" id="colorBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg><span class="hide-s">Colour</span></button>
+  </div>
+  <div class="grp" role="group" aria-label="Help">
+    <button class="btn icon" id="helpBtn" aria-label="Shortcuts">?</button>
+</div>
 </div>
 
 <div id="viewport" tabindex="0" aria-label="Mind map canvas">
-  <aside id="stage" aria-label="Staging area"><header><h2>Staging area</h2><span class="grp"><button class="btn" id="stageAdd" title="Add a note (Enter)">+ Note</button><button class="btn icon" id="stageClose" title="Hide the staging area" aria-label="Hide the staging area">✕</button></span></header><div id="stageHint" class="hint">Raw ideas go here. Click empty space here and paste text, or double-click to add a note. Drag notes onto the map to place them.</div><div id="stageNotes"></div></aside>
+  <aside id="stage" aria-label="Raw ideas"><header><h2>Raw ideas</h2><span class="grp"><button class="btn" id="stageAdd" title="Add a note (Enter)">+ Note</button><button class="btn icon" id="stageClose" title="Hide raw ideas" aria-label="Hide raw ideas">✕</button></span></header><div id="stageHint" class="hint">Raw ideas go here. Click empty space here and paste text, or double-click to add a note. Drag notes onto the map to place them.</div><div id="stageNotes"></div></aside>
   <div id="world"><svg id="edges"></svg><div id="toggles"></div><div id="dropline"></div></div>
   <div id="marquee"></div>
   <div class="float" id="zoombar">
@@ -267,6 +289,20 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
   </aside>
 </div>
 <div id="palette" role="dialog" aria-label="Node colour"></div>
+<div class="menu" id="editMenu" role="menu" aria-label="Edit">
+  <button role="menuitem" id="undoBtn"><span>Undo</span><kbd data-k="Z"></kbd></button>
+  <button role="menuitem" id="redoBtn"><span>Redo</span><kbd data-k="⇧Z"></kbd></button>
+  <hr>
+  <button role="menuitem" id="cutBtn"><span>Cut</span><kbd data-k="X"></kbd></button>
+  <button role="menuitem" id="copyBtn"><span>Copy</span><kbd data-k="C"></kbd></button>
+  <button role="menuitem" id="pasteOneBtn"><span>Paste as a single node</span><kbd data-k="⇧V"></kbd></button>
+  <button role="menuitem" id="pasteTreeBtn"><span>Paste as a tree</span><kbd data-k="V"></kbd></button>
+  <hr>
+  <button role="menuitem" id="delBtn"><span>Delete</span><kbd>Del</kbd></button>
+</div>
+<div class="menu" id="optMenu" role="menu" aria-label="Options">
+  <button role="menuitemcheckbox" id="checkBtn" aria-checked="false"><span class="tick" aria-hidden="true"></span><span>Checklist</span><kbd></kbd></button>
+</div>
 <div id="ghost"></div>
 <div id="toast" role="status"></div>
 <div id="tip" role="tooltip"></div>
@@ -316,7 +352,7 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
       <label><input type="radio" name="expScope" value="all" checked> Whole map</label>
       <label><input type="radio" name="expScope" value="sel"> <span id="expSelLbl">Selected branches</span></label>
     </fieldset>
-    <label id="expStageRow"><input type="checkbox" id="expStage"> Include the staging notes</label>
+    <label id="expStageRow"><input type="checkbox" id="expStage"> Include the raw ideas</label>
     <p id="expNote"></p>
     <div class="row"><button class="btn" value="cancel">Cancel</button><button class="btn primary" value="export" id="expGo">Export</button></div>
   </form>
@@ -332,7 +368,7 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
 
 <dialog id="pasteDlg">
   <form method="dialog">
-    <h2>Paste into the staging area</h2>
+    <h2>Paste into raw ideas</h2>
     <p id="pasteText"></p>
     <div class="row"><button class="btn" value="cancel">Cancel</button><button class="btn" value="one">One note</button><button class="btn primary" value="lines">One note per line</button></div>
   </form>
@@ -355,7 +391,8 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
       <span><kbd>Space</kbd></span><span>Collapse or expand the selected branch</span>
       <span>Drag onto a node</span><span>Make it a child; drop between two siblings to insert it there</span>
       <h3>Clipboard and history</h3>
-      <span><kbd>Ctrl/Cmd+C</kbd>, <kbd>X</kbd>, <kbd>V</kbd></span><span>Copy, cut and paste as nested lists</span>
+      <span><kbd>Ctrl/Cmd+C</kbd>, <kbd>X</kbd>, <kbd>V</kbd></span><span>Copy, cut and paste as nested lists (also in the Edit menu)</span>
+      <span><kbd>Shift+Ctrl/Cmd+V</kbd></span><span>Paste the clipboard as a single node, line breaks kept</span>
       <span><kbd>Ctrl/Cmd+Z</kbd></span><span>Undo; add <kbd>Shift</kbd> to redo</span>
       <h3>View</h3>
       <span>Scroll</span><span>Pan up and down; <kbd>Shift</kbd>+scroll pans sideways</span>
@@ -364,8 +401,8 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
       <span><kbd>Shift+1</kbd> / <kbd>Shift+2</kbd></span><span>Fit map / center map</span>
       <span>Layout buttons, Tidy</span><span>Nodes stay put until you ask: a layout button re-arranges the whole map, Tidy the selected branch</span>
       <h3>Tools</h3>
-      <span>Checklist</span><span>Turn on with the toolbar button; click a box (with several nodes selected, it ticks them all) or press <kbd>Ctrl/Cmd+Enter</kbd>. A parent is done when all its children are; to reopen it, untick a child or add a new one</span>
-      <span>Staging area</span><span>Raw notes left of the map. Select the area and paste, double-click or press Enter to add a note, drag notes onto the map</span>
+      <span>Checklist</span><span>Turn on in Options &gt; Checklist; click a box (with several nodes selected, it ticks them all) or press <kbd>Ctrl/Cmd+Enter</kbd>. A parent is done when all its children are; to reopen it, untick a child or add a new one</span>
+      <span>Raw ideas</span><span>Notes panel left of the map. Select the panel and paste, double-click or press Enter to add a note, drag notes onto the map</span>
       <span>Chat</span><span>Ask Claude about the map. With nodes selected, changes stay in that branch</span>
     </div>
     <div class="row"><span id="appVersion" style="margin-right:auto;font-size:12px;color:var(--muted);align-self:center"></span><button class="btn primary" value="ok">Close</button></div>
@@ -547,7 +584,7 @@ function render() {
   const selSet = new Set(sel), subSet = new Set();
   sel.forEach(id => { if (N(id)) { const rec = x => N(x).children.forEach(c => { if (!selSet.has(c)) subSet.add(c); rec(c); }); rec(id); } });
   const ckMemo = new Map();
-  $('#checkBtn').setAttribute('aria-pressed', String(!!cur.checklist));
+  $('#checkBtn').setAttribute('aria-checked', String(!!cur.checklist));
   for (const [id, d] of vis) {
     let el = els.get(id);
     if (!el) { el = document.createElement('div'); el.dataset.id = id; el.innerHTML = '<span class="t"></span>'; world.appendChild(el); els.set(id, el); }
@@ -1186,18 +1223,29 @@ function outlineText(ids) {
   const rec = (id, d) => { lines.push('  '.repeat(d) + '- ' + (ck ? (isChecked(id, memo) ? '[x] ' : '[ ] ') : '') + N(id).text.replace(/\s*\n\s*/g, ' ')); N(id).children.forEach(c => rec(c, d + 1)); };
   ids.forEach(id => rec(id, 0)); return lines.join('\n');
 }
+let pasteSingle = false;
+document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && (e.key === 'v' || e.key === 'V')) pasteSingle = e.shiftKey; }, true);
 document.addEventListener('paste', e => {
   if (!cur || editing || inField(e.target) || document.querySelector('dialog[open]')) return;
   e.preventDefault();
-  const cd = e.clipboardData, text = cd ? cd.getData('text/plain') : '';
-  if (focusArea === 'stage' && (noteSel.size || stageSelected)) { if (text.trim()) stagePaste(text); else toast('Only text can be pasted into the staging area.'); return; }
-  if (!text.trim()) { toast([...(cd ? cd.items : [])].some(i => i.type.startsWith('image/')) ? 'To bring in an image, use File > Import: Claude reads its structure.' : 'Paste of this type is not supported.'); return; }
+  const cd = e.clipboardData, text = cd ? cd.getData('text/plain') : '', single = pasteSingle; pasteSingle = false;
+  if (!text.trim() && [...(cd ? cd.items : [])].some(i => i.type.startsWith('image/'))) { toast('To bring in an image, use File > Import: Claude reads its structure.'); return; }
+  pasteText(text, single);
+});
+// Pastes text into the staging area or under the first selected node: as one node, or as a tree when it has nesting.
+function pasteText(text, single) {
+  if (focusArea === 'stage' && (noteSel.size || stageSelected)) { if (text.trim()) stagePaste(text); else toast('Only text can be pasted into raw ideas.'); return; }
+  if (!text.trim()) { toast('The clipboard has no text to paste.'); return; }
   if (!sel.length) { toast('Select a node to paste into.'); return; }
-  const list = parseOutline(text); if (!list.length) { toast('Nothing to paste.'); return; }
   const target = sel[0];
+  if (single) {
+    const t = text.replace(/\r\n?/g, '\n').trim().slice(0, 5000);
+    commit(() => { addNode(target, t); N(target).collapsed = false; }); toast('Added 1 node.'); return;
+  }
+  const list = parseOutline(text); if (!list.length) { toast('Nothing to paste.'); return; }
   commit(() => { insertOutline(target, list, false); N(target).collapsed = false; });
   toast(list.length === 1 ? 'Added 1 node.' : `Added ${list.length} nodes.`);
-});
+}
 function onCopy(e, cut) {
   if (!cur || editing || inField(e.target)) return;
   if (focusArea === 'stage' && noteSel.size) { e.preventDefault(); e.clipboardData.setData('text/plain', notes().filter(n => noteSel.has(n.id)).map(n => n.text).join('\n\n')); if (cut) deleteNotes(); toast(cut ? 'Notes cut.' : 'Notes copied.'); return; }
@@ -1207,17 +1255,59 @@ function onCopy(e, cut) {
 }
 document.addEventListener('copy', e => onCopy(e, false));
 document.addEventListener('cut', e => onCopy(e, true));
-$('#copyBtn').onclick = async () => {
-  const ids = sel.length ? topLevel(sel) : [cur.rootId];
-  try { await navigator.clipboard.writeText(outlineText(ids)); toast(sel.length ? 'Selection copied as a nested list.' : 'Whole map copied as a nested list.'); }
-  catch (e) { toast('Copying was blocked here. Select nodes and press Ctrl/Cmd+C instead.'); }
-};
 
 /* ---------- toolbar ---------- */
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { if (editing) commitEdit(); commit(() => { cur.layout = b.dataset.layout; N(cur.rootId).x = null; }); fit(); toast('Map re-arranged. Ctrl/Cmd+Z puts it back.'); });
 $('#tidyBtn').onclick = () => { const ids = topLevel(sel); if (!ids.length) return; commit(() => ids.forEach(tidy)); };
 $('#delBtn').onclick = () => focusArea === 'stage' && noteSel.size ? deleteNotes() : deleteSel();
 $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
+/* ---------- Edit and Options menus ---------- */
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+document.querySelectorAll('.menu kbd[data-k]').forEach(k => { const v = k.dataset.k; k.textContent = isMac ? v.replace('⇧', '⇧⌘') .replace(/^([A-Z])$/, '⌘$1') : (v.startsWith('⇧') ? 'Shift+Ctrl+' + v.slice(1) : 'Ctrl+' + v); });
+$('#checkBtn').querySelector('kbd').textContent = '';
+let openMenu = null;
+function closeMenus() { if (!openMenu) return; openMenu.classList.remove('open'); document.querySelectorAll('.mb[data-menu]').forEach(b => b.setAttribute('aria-expanded', 'false')); openMenu = null; }
+function showMenu(btn) {
+  closeMenus(); closeDrawer(); closePalette();
+  const m = document.getElementById(btn.dataset.menu); updateMenus();
+  const r = btn.getBoundingClientRect(); m.classList.add('open'); m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left)) + 'px'; m.style.top = (r.bottom + 4) + 'px';
+  btn.setAttribute('aria-expanded', 'true'); openMenu = m;
+}
+document.querySelectorAll('.mb[data-menu]').forEach(btn => {
+  btn.addEventListener('click', e => { e.stopPropagation(); if (openMenu && openMenu.id === btn.dataset.menu) closeMenus(); else showMenu(btn); });
+  btn.addEventListener('pointerenter', () => { if (openMenu && openMenu.id !== btn.dataset.menu) showMenu(btn); });
+});
+document.querySelectorAll('.menu').forEach(m => m.addEventListener('click', e => { if (e.target.closest('button:not(:disabled)')) { closeMenus(); vp.focus({ preventScroll: true }); } }));
+document.addEventListener('keydown', e => { if (openMenu && e.key === 'Escape') { e.stopPropagation(); closeMenus(); } }, true);
+function stageHasSel() { return focusArea === 'stage' && noteSel.size; }
+function updateMenus() {
+  if (!cur) return;
+  const hasNodes = sel.some(id => N(id));
+  $('#cutBtn').disabled = !(stageHasSel() || sel.some(id => N(id) && id !== cur.rootId));
+  $('#copyBtn').disabled = false;
+  $('#pasteOneBtn').disabled = $('#pasteTreeBtn').disabled = !(hasNodes || (focusArea === 'stage' && (noteSel.size || stageSelected)));
+  $('#checkBtn').setAttribute('aria-checked', String(!!cur.checklist));
+}
+// Clipboard from the menu: copy and cut use the system clipboard; pasting needs the browser's permission to read it.
+async function menuCopy(cut) {
+  let text;
+  if (stageHasSel()) text = notes().filter(n => noteSel.has(n.id)).map(n => n.text).join('\n\n');
+  else text = outlineText(sel.length ? topLevel(sel) : [cur.rootId]);
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { toast(`${cut ? 'Cutting' : 'Copying'} from the menu was blocked here. Use ${isMac ? '⌘' : 'Ctrl+'}${cut ? 'X' : 'C'} instead.`); return; }
+  if (cut) { if (stageHasSel()) deleteNotes(); else deleteSel(); toast(stageHasSel() ? 'Notes cut.' : 'Cut as a nested list.'); }
+  else toast(stageHasSel() ? 'Notes copied.' : sel.length ? 'Selection copied as a nested list.' : 'Whole map copied as a nested list.');
+}
+async function menuPaste(single) {
+  let text = '';
+  try { text = await navigator.clipboard.readText(); }
+  catch (e) { toast(`The browser didn't allow reading the clipboard here. Press ${isMac ? '⌘' : 'Ctrl+'}${single ? (isMac ? '⇧V' : 'Shift+V') : 'V'} instead.`); return; }
+  pasteText(text, single);
+}
+$('#cutBtn').onclick = () => menuCopy(true);
+$('#copyBtn').onclick = () => menuCopy(false);
+$('#pasteOneBtn').onclick = () => menuPaste(true);
+$('#pasteTreeBtn').onclick = () => menuPaste(false);
 $('#zoomIn').onclick = () => zoomAt(vp.clientWidth / 2, vp.clientHeight / 2, 1.2);
 $('#zoomOut').onclick = () => zoomAt(vp.clientWidth / 2, vp.clientHeight / 2, 1 / 1.2);
 $('#zoomLbl').onclick = () => zoomAt(vp.clientWidth / 2, vp.clientHeight / 2, 1 / view.z);
@@ -1235,7 +1325,7 @@ $('#colorBtn').onclick = e => {
 pal.onclick = e => { const b = e.target.closest('.sw'); if (!b) return; const c = PALETTE[+b.dataset.i][1]; const ids = sel.filter(id => N(id)); if (ids.length) commit(() => ids.forEach(id => { N(id).color = c; })); closePalette(); };
 function closePalette() { pal.style.display = 'none'; }
 $('.bar').addEventListener('click', e => { if (e.detail > 0 && e.target.closest('button') && !e.target.closest('#colorBtn,#mapTitle') && !document.querySelector('dialog[open]')) vp.focus({ preventScroll: true }); });
-document.addEventListener('pointerdown', e => { if (!e.target.closest('#palette,#colorBtn')) closePalette(); if (!e.target.closest('#drawer,#mapsBtn')) $('#drawer').classList.remove('open'); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#palette,#colorBtn')) closePalette(); if (!e.target.closest('#drawer,#mapsBtn')) $('#drawer').classList.remove('open'); if (!e.target.closest('.menu,.mb[data-menu]')) closeMenus(); });
 
 /* ---------- Claude ---------- */
 async function getSample() { if (!window.claude || !window.claude.use) return null; try { return await window.claude.use('sample'); } catch (e) { return null; } }
@@ -1626,7 +1716,7 @@ Rules:
 - Keep replies short and plain. No Markdown headings or tables.
 
 Map (each line is [id] text; indentation shows nesting):
-${buildMapText(A)}${notes().length ? '\n\nStaging area notes (raw ideas, not part of the map; you cannot change them, but you may refer to them and suggest where they belong):\n' + notes().map(n => '- ' + n.text.replace(/\s*\n\s*/g, ' / ')).join('\n') : ''}
+${buildMapText(A)}${notes().length ? '\n\nRaw ideas panel notes (not part of the map; you cannot change them, but you may refer to them and suggest where they belong):\n' + notes().map(n => '- ' + n.text.replace(/\s*\n\s*/g, ' / ')).join('\n') : ''}
 
 User message:
 ${text}`;
@@ -1833,7 +1923,7 @@ async function renderMapCanvas(ids, withStage) {
   if (stageBox) {
     const bcs = getComputedStyle(document.body), fam = bcs.fontFamily;
     ctx.font = `600 13px ${fam}`; ctx.textBaseline = 'top'; ctx.fillStyle = getComputedStyle($('.fsub')).color || '#5d6577';
-    ctx.fillText('Staging notes', stageBox.x, stageBox.y);
+    ctx.fillText('Raw ideas', stageBox.x, stageBox.y);
     const cols = ['#fff27a', '#ffe76a', '#fff58f'];
     stageNotes.forEach((n, i) => {
       const x = stageBox.x + (i % 2) * (NS + NG), y = stageBox.y + 30 + Math.floor(i / 2) * (NS + NG);
@@ -1891,7 +1981,7 @@ function syncExportDlg() {
   const scopeSel = $('#expScope').style.display !== 'none' && document.querySelector('input[name=expScope]:checked').value === 'sel';
   const ids = scopeSel ? topLevel(sel) : [cur.rootId], open = hasOpenSuggestions(ids);
   $('#expNote').textContent = image && open ? 'Keep or remove Claude’s suggestions first: images show the map without open suggestions.' :
-    open ? 'Claude’s open suggestions are left out of the file.' : fmt === 'json' && !scopeSel ? 'Includes positions, colours, layout, ticks and staging notes.' : image ? 'Collapsed branches stay collapsed in the image.' : '';
+    open ? 'Claude’s open suggestions are left out of the file.' : fmt === 'json' && !scopeSel ? 'Includes positions, colours, layout, ticks and raw ideas.' : image ? 'Collapsed branches stay collapsed in the image.' : '';
   $('#expGo').disabled = image && open;
 }
 document.querySelectorAll('#expDlg input').forEach(i => i.addEventListener('change', syncExportDlg));
@@ -2261,7 +2351,7 @@ function startRename(el, m, inDrawer) {
   input.addEventListener('pointerdown', e => e.stopPropagation());
 }
 $('#mapTitle').onclick = () => startRename($('#mapTitle'), cur, false);
-$('#mapsBtn').onclick = () => { refreshMapList(); $('#drawer').classList.toggle('open'); };
+$('#mapsBtn').onclick = () => { closeMenus(); refreshMapList(); $('#drawer').classList.toggle('open'); };
 $('#newMapBtn').onclick = () => { const m = makeMap('New map'); maps[m.id] = m; switchMap(m.id); $('#drawer').classList.remove('open'); scheduleSave(); sel = [m.rootId]; startEdit(m.rootId, undefined, { selectAll: true }); };
 
 function welcomeMap() {
@@ -2274,7 +2364,7 @@ function welcomeMap() {
     ['Navigate', '#12a594', ['Scroll or right-drag pans the map', 'Ctrl/Cmd+scroll or pinch zooms', 'Try the Tree and Sitemap layouts']]
   ];
   for (const [t, c, kids] of branches) { const b = addNode(m.rootId, t); N(b).color = c; kids.forEach(k => addNode(b, k)); }
-  m.staging = [{ id: 's' + uid(), text: 'This is the staging area for raw ideas. Drag a note onto a node to put it in the map.' }, { id: 's' + uid(), text: 'Select the area and paste a list: you can make one note, or one note per line.' }, { id: 's' + uid(), text: 'A long, rambling note can become a tidy branch: select it and use Structure with Claude. Claude picks the best spot in the map, or uses the node you have selected.' }];
+  m.staging = [{ id: 's' + uid(), text: 'This is the Raw ideas panel. Drag a note onto a node to put it in the map.' }, { id: 's' + uid(), text: 'Select the area and paste a list: you can make one note, or one note per line.' }, { id: 's' + uid(), text: 'A long, rambling note can become a tidy branch: select it and use Structure with Claude. Claude picks the best spot in the map, or uses the node you have selected.' }];
   cur = prev; return m;
 }
 
@@ -2288,19 +2378,13 @@ initStore().catch(() => { maps = store.localOk ? readLocalAll() : {}; store.mode
 
 /* ---------- tooltips for toolbar and panel buttons ---------- */
 const TIPS = {
-  mapsBtn: ['File', 'New map, import, export and your maps'],
   mapTitle: ['Rename this map', 'Click to edit the name'],
   expandBtn: ['Expand', 'Claude suggests child ideas for the selected nodes', 'Select a node first'],
   genBtn: ['Generate', 'Claude turns pasted text into a branch or a new map'],
-  stageBtn: ['Staging area', 'Show or hide the raw notes panel'],
+  stageBtn: ['Raw ideas', 'Show or hide the raw ideas panel'],
   chatBtn: ['Chat', 'Ask Claude about the map or ask for changes'],
-  checkBtn: ['Checklist', 'Tick nodes off. Ctrl/Cmd+Enter ticks the selection'],
   tidyBtn: ['Tidy', 'Neatly re-arrange the selected branch', 'Select a node with children first'],
   colorBtn: ['Colour', 'Colour of the selected nodes; children inherit it', 'Select a node first'],
-  delBtn: ['Delete', 'Delete the selection and its children (Del)', 'Select something to delete first'],
-  undoBtn: ['Undo', 'Ctrl/Cmd+Z', 'Nothing to undo'],
-  redoBtn: ['Redo', 'Shift+Ctrl/Cmd+Z', 'Nothing to redo'],
-  copyBtn: ['Copy', 'Copy the selection, or the whole map, as a nested list'],
   helpBtn: ['Shortcuts', 'All keyboard and mouse shortcuts'],
   zoomOut: ['Zoom out', 'Or Ctrl/Cmd+scroll'],
   zoomLbl: ['Zoom level', 'Click to reset to 100%'],
@@ -2308,12 +2392,9 @@ const TIPS = {
   fitBtn: ['Fit', 'Fit the whole map on screen (Shift+1)'],
   centerBtn: ['Center', 'Center the map without zooming (Shift+2)'],
   stageAdd: ['Add a note', 'Or press Enter with the panel selected'],
-  stageClose: ['Hide the staging area', 'Show it again with the Notes button'],
+  stageClose: ['Hide raw ideas', 'Show it again with the Raw ideas button'],
   chatPurge: ['Purge chat history', "Delete this map's chat messages"],
   chatClose: ['Close the chat', ''],
-  newMapBtn: ['New map', 'Start an empty map'],
-  importBtn: ['Import', 'JSON, OPML, Markdown or text, or an image Claude reads'],
-  exportBtn: ['Export', 'JSON, Markdown, OPML, PNG or PDF']
 };
 const LAYOUT_TIPS = { mindmap: ['Mind map', 'Re-arranges the map once: branches on both sides of the centre'], tree: ['Tree', 'Re-arranges the map once: left to right'], sitemap: ['Sitemap', 'Re-arranges the map once: first level side by side, the rest stacked below'] };
 let claudeMissing = false;

@@ -11,7 +11,7 @@ Each person uses it with their own Claude account. Claude features run on that a
 - **Three layouts:** Mind map, Tree, and Sitemap / IA. Node positions stay put until you choose to re-arrange a layout or Tidy a branch.
 - **Fast editing:** Tab adds a child and Enter adds a sibling. Edit text like a normal text field, multi-select with Shift+click or a marquee drag, drag and drop branches, and undo every step.
 - **Infinite canvas:** scroll to pan, Cmd/Ctrl+scroll to zoom, right-drag to pan, plus Fit and Center buttons.
-- **Staging area:** a side panel of post-it notes for raw ideas. Drag notes onto the map, or let Claude place them where they fit.
+- **Raw ideas:** a side panel of post-it notes for raw ideas. Drag notes onto the map, or let Claude place them where they fit.
 - **Chat with Claude:** ask about the map or have Claude add, edit, move and remove nodes. Every change arrives as a suggestion that you keep or reject.
 - **Expand and Generate:** Claude suggests child ideas for selected nodes, or turns pasted text into a branch or a new map.
 - **Checklist mode:** tick nodes off. Parents complete when all their children are done, and progress counts show on parents.
@@ -73,4 +73,4 @@ Users only receive a plugin update when its version changes, so always release t
 
 ## Status
 
-Current version: v2.9.0. See `SPEC.md` for what's built, what's planned and known issues.
+Current version: v2.10.1. See `SPEC.md` for what's built, what's planned and known issues.

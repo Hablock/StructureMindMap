@@ -2,7 +2,7 @@
 
 Nov 26, 2026 · @Henri Block
 
-This spec describes StructureMindMap v2.9.0 as built on 29 Nov 2026. Items marked *Planned* are not built yet.
+This spec describes StructureMindMap v2.10.1 as built on 29 Nov 2026. Items marked *Planned* are not built yet.
 
 ## Overview
 
@@ -19,6 +19,8 @@ StructureMindMap is a minimal mind-mapping and information-architecture tool bui
 
 | Version | Changes |
 | --- | --- |
+| v2.10.1 | Map name and save status sit on a subtle background as an info area. Toolbar buttons share one neutral style. The staging area is renamed Raw ideas. The Raw ideas and Chat buttons show inverted while their panel is open |
+| v2.10.0 | Menu bar with File, Edit (undo, redo, cut, copy, paste as a single node or a tree, delete) and Options (checklist). Toolbar regrouped: Claude, panels, appearance, help. Shift+Ctrl/Cmd+V pastes as a single node |
 | v2.9.0 | File menu replaces the maps menu: New map, Import, Export and Your maps. Import from JSON, OPML, Markdown or text, and images read by Claude. Export to JSON, Markdown, OPML, PNG and PDF |
 | v2.8 | Auto-save rebuilt: every change is written at once to a backup copy in the browser, then to the Claude account with retries; on load the two are merged so a reload or failed save no longer loses maps. A new map's name is selected for typing. The version number shows in the shortcuts list. A Claude plugin installs and updates the app |
 | v2.7.3 | Shortcuts help grouped under headings with dividers (Adding and editing, Selecting and moving, Clipboard and history, View, Tools) and more space between rows |
@@ -100,6 +102,17 @@ The map sits on an infinite canvas.
 | Drag on empty canvas | Marquee selection |
 | Shift+1 / Shift+2 | Fit map to screen / centre map |
 
+**Menu bar, top left:**
+
+- **File:** New map, Import…, Export…, and the list of your maps.
+- **Edit:** Undo, Redo, Cut, Copy, Paste as a single node, Paste as a tree, Delete. Each item shows its shortcut; items that can't be used are greyed out. Cut, Copy and Delete work on map nodes or staging notes, whichever area was clicked last.
+- **Options:** Checklist, with a tick when it's on.
+- Menus open on click; while one is open, pointing at another opens it. Escape or a click elsewhere closes them.
+
+**Toolbar groups, left to right after the layout selector:** Claude (Expand, Generate), panels (Raw ideas, Chat), appearance (Tidy, Colour) and help (?), separated by thin dividers.
+
+**Look of the bar:** the map name and save status sit together on a subtle grey background, marking them as information rather than tools; the name stays a button for renaming. All toolbar buttons share one neutral style. The Raw ideas and Chat buttons show inverted (dark, or light in dark mode) while their panel is open, like the active layout.
+
 **On-screen controls, bottom right:** zoom out, zoom percentage (click resets to 100%), zoom in, Fit, Center.
 
 **Side panels:** the staging area on the left (open by default) and the chat on the right. Opening or closing a panel keeps the map where it was on screen; Fit, Center and scrolling nodes into view use the space between the panels.
@@ -108,7 +121,7 @@ The map sits on an infinite canvas.
 
 **Tooltips:** every toolbar, zoom and panel button shows a tooltip on hover: its name and what it does, the shortcut where there is one, or why it is disabled (for example "Select a node first"). The first tooltip appears after about half a second; moving to the next button shows its tooltip right away. Claude buttons say when Claude is not available.
 
-**Toolbar width:** below about 1780 px, buttons other than the Claude ones show icons only and the app name is hidden; below about 1360 px the map name and save status shorten. The toolbar stays on one line down to about 1280 px.
+**Toolbar width:** below about 1780 px the app name is hidden; below about 1480 px Raw ideas, Tidy and Colour show icons only; below about 1360 px the map name and save status shorten. The toolbar stays on one line down to about 1280 px.
 
 ## Editing, selection and moving
 
@@ -140,11 +153,11 @@ The map sits on an infinite canvas.
 - Only the Delete/Backspace key or the delete button deletes. Selecting, dragging or dropping never deletes anything.
 - Deleting a node deletes all its children. The central node cannot be deleted. Undo restores everything, positions included.
 
-## Staging area
+## Raw ideas (staging area)
 
 A side panel of post-it notes for raw ideas, on the left of the screen. It shows the flow from raw ideas to a structured map.
 
-- **Panel:** open by default; hidden and shown with the Notes button in the toolbar or the close button in the panel. The choice is remembered per browser. On windows narrower than 900 px it starts hidden.
+- **Panel:** open by default; hidden and shown with the Raw ideas button in the toolbar or the close button in the panel. The choice is remembered per browser. On windows narrower than 900 px it starts hidden.
 - **Notes:** square, post-it yellow, in two columns in their own order. Long text fades out at the bottom of the square; the full text shows on hover and while editing. There is no manual positioning.
 - **Adding notes:** "+ Note" in the panel header, a double-click on empty space in the panel, or Enter/Tab with the panel or a note selected.
 - **Editing:** works like nodes. Click a selected note to edit with the cursor where you clicked, double-click to edit with all text selected, F2, or start typing. Enter finishes, Escape cancels, Alt/Option+Enter or Shift+Enter adds a line break.
@@ -159,7 +172,7 @@ A side panel of post-it notes for raw ideas, on the left of the screen. It shows
 
 ## Checklist
 
-Checklist mode is turned on and off per map with the Checklist button in the toolbar. Ticks are kept when it is off.
+Checklist mode is turned on and off per map in Options > Checklist. It is off for new maps. Ticks are kept when it is off.
 
 - Every node, the central node included, gets a box on its left. Click a box to tick that node. If several nodes are selected and the clicked node is one of them, the click ticks or unticks all of them; Ctrl/Cmd+Enter does the same for the selection.
 - A node without children keeps its own tick. A node with children is done when all its children are done, so it updates by itself.
@@ -199,7 +212,9 @@ Paste and copy are symmetric, so a branch can go into a Claude chat as text and 
 - With space indentation, the smallest indent found counts as one level.
 - A line indented two or more levels deeper than the line above becomes one level deeper.
 
-**Copy and cut:** Ctrl/Cmd+C and X put the selection on the clipboard as an indented Markdown list. Line breaks inside a node become spaces. The Copy button copies the selection, or the whole map when nothing is selected.
+**Copy and cut:** Ctrl/Cmd+C and X put the selection on the clipboard as an indented Markdown list. Line breaks inside a node become spaces. Edit > Copy copies the selection, or the whole map when nothing is selected.
+
+**Paste as a single node:** Shift+Ctrl/Cmd+V, or Edit > Paste as a single node, adds the whole clipboard text as one node under the selected node, keeping its line breaks. Ctrl/Cmd+V and Edit > Paste as a tree read nesting as described above. Pasting from the Edit menu needs the browser's permission to read the clipboard; where it's refused, a message points to the keyboard shortcut.
 
 ## Claude features
 
