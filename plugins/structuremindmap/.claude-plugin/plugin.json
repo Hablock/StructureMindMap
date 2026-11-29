@@ -1,7 +1,7 @@
 {
   "name": "structuremindmap",
   "displayName": "StructureMindMap",
-  "version": "2.10.2",
+  "version": "2.11.0",
   "description": "Installs and updates StructureMindMap, a mind-mapping and information-architecture app, as your own Claude artifact.",
   "author": {
     "name": "Henri Block",

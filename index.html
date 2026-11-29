@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="structuremindmap-version" content="2.10.2">
+<meta name="structuremindmap-version" content="2.11.0">
 <title>StructureMindMap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,6 +46,7 @@ button{font:inherit;color:inherit}
 .menu button:hover:not(:disabled),.menu button:focus-visible{background:var(--panel);outline:none}
 .menu button:disabled{color:var(--muted);opacity:.55;cursor:default}
 .menu kbd{font:inherit;font-size:12.5px;color:var(--muted)}
+.menu button small{display:block;font-size:12px;color:var(--muted)}
 .menu hr{border:0;border-top:1px solid var(--rule);margin:5px 4px}
 .menu .tick{width:16px;height:16px;border:1.5px solid currentColor;border-radius:4px;opacity:.6;display:grid;place-items:center;flex:none}
 .menu [aria-checked=true] .tick{background:var(--ok);border-color:var(--ok);opacity:1}
@@ -128,6 +129,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .node.editing{user-select:text;-webkit-user-select:text;cursor:text;outline:2px solid var(--accent);outline-offset:3px}
 .node.editing .t{caret-color:var(--accent)}
 .node.dragging{opacity:.3}
+.freedrag .node.dragging{opacity:.92;box-shadow:0 6px 18px rgba(20,30,50,.18);z-index:3}
+.freedrag .node.dragging.over{opacity:.55}
 .node.drop{box-shadow:0 0 0 3px var(--accent)}
 .node.ckl{position:absolute}
 .node.ckl.d0{padding-left:42px}.node.ckl.d1{padding-left:36px}.node.ckl.d2{padding-left:32px}.node.ckl.dl{padding-left:22px}
@@ -302,6 +305,7 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
 </div>
 <div class="menu" id="optMenu" role="menu" aria-label="Options">
   <button role="menuitemcheckbox" id="checkBtn" aria-checked="false"><span class="tick" aria-hidden="true"></span><span>Checklist</span><kbd></kbd></button>
+  <button role="menuitemcheckbox" id="freeBtn" aria-checked="false"><span class="tick" aria-hidden="true"></span><span>Free positioning<small>Mind map layout</small></span><kbd></kbd></button>
 </div>
 <div id="ghost"></div>
 <div id="toast" role="status"></div>
@@ -402,6 +406,7 @@ dialog label{display:flex;gap:8px;align-items:center;min-height:28px}
       <span>Layout buttons, Tidy</span><span>Nodes stay put until you ask: a layout button re-arranges the whole map, Tidy the selected branch</span>
       <h3>Tools</h3>
       <span>Checklist</span><span>Turn on in Options &gt; Checklist; click a box (with several nodes selected, it ticks them all) or press <kbd>Ctrl/Cmd+Enter</kbd>. A parent is done when all its children are; to reopen it, untick a child or add a new one</span>
+      <span>Free positioning</span><span>Turn on in Options. In the Mind map layout, drag nodes anywhere and other branches make room; drop on the middle of a node to move under it; Escape cancels a drag. Positions come back when you return to Mind map from another layout</span>
       <span>Raw ideas</span><span>Notes panel left of the map. Select the panel and paste, double-click or press Enter to add a note, drag notes onto the map</span>
       <span>Chat</span><span>Ask Claude about the map. With nodes selected, changes stay in that branch</span>
     </div>
@@ -459,8 +464,8 @@ function countDesc(id) { let c = 0; const rec = x => N(x).children.forEach(k => 
 function visibleList() { const out = []; const rec = (id, d) => { out.push([id, d]); const n = N(id); if (!n.collapsed) n.children.forEach(c => rec(c, d + 1)); }; rec(cur.rootId, 0); return out; }
 
 /* ---------- undo ---------- */
-const snapshot = () => JSON.stringify({ rootId: cur.rootId, nodes: cur.nodes, layout: cur.layout, staging: cur.staging || [] });
-function restore(s) { const o = JSON.parse(s); cur.rootId = o.rootId; cur.nodes = o.nodes; cur.layout = o.layout; cur.staging = o.staging || []; }
+const snapshot = () => JSON.stringify({ rootId: cur.rootId, nodes: cur.nodes, layout: cur.layout, staging: cur.staging || [], mindPos: cur.mindPos || null });
+function restore(s) { const o = JSON.parse(s); cur.rootId = o.rootId; cur.nodes = o.nodes; cur.layout = o.layout; cur.staging = o.staging || []; if (o.mindPos) cur.mindPos = o.mindPos; else delete cur.mindPos; }
 function pushUndo(s) { undoStack.push(s); if (undoStack.length > 200) undoStack.shift(); redoStack = []; }
 function commit(fn) { const s = snapshot(); fn(); pushUndo(s); changed(); }
 function changed() { cur.updated = Date.now(); sel = sel.filter(id => N(id)); render(); scheduleSave(); }
@@ -562,6 +567,7 @@ function placeNew(id) {
     posChanged = true;
   }
   delete n._side;
+  if (freeActive()) { resolveOverlaps(new Set([id])); return; }
   // Step down past anything that cannot be pushed (nodes above or beside), then push what follows.
   const push = pushables(id), anc = new Set(); let a = n.parent; while (a) { anc.add(a); a = N(a).parent; }
   for (let k = 0; k < 400; k++) {
@@ -577,6 +583,64 @@ function placeNew(id) {
   cascade(id);
 }
 
+/* ---------- free positioning (Mind map layout) ---------- */
+const freeActive = () => !!(cur && cur.freeMove && cur.layout === 'mindmap');
+const FGAP = 12;
+/* Moves other nodes out of the way of the `fixed` nodes until nothing overlaps. A node that has to move
+   takes its visible branch with it, so branches stay readable; the nodes that moved then push what they
+   now overlap in turn. Each push is the smallest move that clears the overlap, vertical moves preferred,
+   and never into a fixed node. A node above the fixed ones (an ancestor, or the central node) moves alone. */
+function resolveOverlaps(fixed) {
+  const ids = Object.keys(sz).filter(id => N(id) && N(id).x != null), R = {}, start = {};
+  ids.forEach(id => { R[id] = rectOf(id); start[id] = R[id]; });
+  const isFixed = id => fixed.has(id);
+  const anc = new Set(); fixed.forEach(f => { let a = N(f) && N(f).parent; while (a) { anc.add(a); a = N(a).parent; } });
+  const group = b => {
+    if (anc.has(b) || !N(b).parent) return [b];
+    const out = []; const rec = x => { if (!R[x] || isFixed(x)) return; out.push(x); if (!N(x).collapsed) N(x).children.forEach(rec); }; rec(b); return out;
+  };
+  const hit = (a, b) => a.x < b.r + FGAP && a.r > b.x - FGAP && a.y < b.b + FGAP && a.b > b.y - FGAP;
+  const queue = ids.filter(isFixed), moved = new Set();
+  let guard = 0;
+  while (queue.length && guard++ < 3000) {
+    const a = queue.shift(), A = R[a];
+    for (const b of ids) {
+      if (b === a || isFixed(b)) continue;
+      const B = R[b]; if (!hit(A, B)) continue;
+      const opts = [
+        { dx: 0, dy: snapUp(A.b + FGAP) - B.y, w: 1 },
+        { dx: 0, dy: Math.floor((A.y - FGAP - B.h) / GRID) * GRID - B.y, w: 1 },
+        { dx: snapUp(A.r + FGAP) - B.x, dy: 0, w: 1.6 },
+        { dx: Math.floor((A.x - FGAP - B.w) / GRID) * GRID - B.x, dy: 0, w: 1.6 }
+      ].map(o => ({ ...o, cost: (Math.abs(o.dx) + Math.abs(o.dy)) * o.w })).sort((p, q) => p.cost - q.cost);
+      const G = group(b);
+      let pick = opts[0];
+      for (const o of opts) {
+        const clash = G.some(g => { const q = R[g], T = { x: q.x + o.dx, y: q.y + o.dy, r: q.r + o.dx, b: q.b + o.dy }; return ids.some(f => isFixed(f) && hit(T, R[f])); });
+        if (!clash) { pick = o; break; }
+      }
+      for (const g of G) { const q = R[g]; R[g] = { ...q, x: q.x + pick.dx, y: q.y + pick.dy, r: q.r + pick.dx, b: q.b + pick.dy }; if (!moved.has(g)) moved.add(g); if (!queue.includes(g)) queue.push(g); }
+    }
+  }
+  moved.forEach(id => {
+    const q = start[id]; setRect(id, R[id].x, R[id].y); const q2 = rectOf(id);
+    // A collapsed branch's hidden nodes travel with it, so expanding it later shows the branch intact.
+    if (N(id).collapsed && q && q2) N(id).children.forEach(c => shiftSubtree(c, q2.x - q.x, q2.y - q.y));
+  });
+  return moved;
+}
+const subtreeIds = id => { const out = []; const rec = x => { out.push(x); N(x).children.forEach(rec); }; rec(id); return out; };
+// Puts a moved branch on the side of its parent it now sits on, keeping every node where it is.
+function fixSides(id) {
+  const n = N(id); if (!n.parent) return;
+  const r = rectOf(id), pr = rectOf(n.parent); if (!r || !pr) return;
+  const side = r.x + r.w / 2 >= pr.x + pr.w / 2 ? 1 : -1;
+  if (side === n.side) return;
+  for (const x of subtreeIds(id)) { const q = rectOf(x); N(x).side = side; if (q) setRect(x, q.x, q.y); }
+}
+const savePositions = () => { const o = {}; for (const id in cur.nodes) { const n = cur.nodes[id]; if (n.x != null) o[id] = [n.x, n.y, n.side]; } return o; };
+function restorePositions(o) { for (const id in cur.nodes) { const n = cur.nodes[id], p = o[id]; if (p) { n.x = p[0]; n.y = p[1]; n.side = p[2]; } else { n.x = null; n.y = null; } } }
+
 function render() {
   if (!cur) return;
   const vis = visibleList(), visSet = new Set(vis.map(v => v[0]));
@@ -585,6 +649,8 @@ function render() {
   sel.forEach(id => { if (N(id)) { const rec = x => N(x).children.forEach(c => { if (!selSet.has(c)) subSet.add(c); rec(c); }); rec(id); } });
   const ckMemo = new Map();
   $('#checkBtn').setAttribute('aria-checked', String(!!cur.checklist));
+  $('#freeBtn').setAttribute('aria-checked', String(!!cur.freeMove));
+  world.classList.toggle('freedrag', !!(gesture && gesture.free));
   for (const [id, d] of vis) {
     let el = els.get(id);
     if (!el) { el = document.createElement('div'); el.dataset.id = id; el.innerHTML = '<span class="t"></span>'; world.appendChild(el); els.set(id, el); }
@@ -592,7 +658,7 @@ function render() {
     const shown = n.sug && n.sug.text && editing !== id ? n.sug.text : n.text;
     if (editing !== id && t.textContent !== shown) t.textContent = shown;
     el.className = 'node ' + (d === 0 ? 'd0' : d === 1 ? 'd1' : d === 2 ? 'd2' : 'dl') + (selSet.has(id) ? ' sel' : '') + (subSet.has(id) ? ' sub' : '') +
-      (n.pending ? ' pending' : '') + (n.sug ? (n.sug.remove ? ' sug-del' : n.sug.text ? ' sug-edit' : '') + (n.sug.move ? ' sug-move' : '') : '') + (editing === id ? ' editing' : '') + (dragSet && dragSet.has(id) ? ' dragging' : '') + (dropT && dropT.type === 'child' && dropT.id === id ? ' drop' : '');
+      (n.pending ? ' pending' : '') + (n.sug ? (n.sug.remove ? ' sug-del' : n.sug.text ? ' sug-edit' : '') + (n.sug.move ? ' sug-move' : '') : '') + (editing === id ? ' editing' : '') + (dragSet && dragSet.has(id) ? ' dragging' : '') + (dropT && dropT.type === 'child' && dropT.id === id ? ' drop' : '') + (dropT && gesture && gesture.free && dragSet && dragSet.has(id) ? ' over' : '');
     const ckOn = !!cur.checklist, done = ckOn && isChecked(id, ckMemo);
     el.classList.toggle('ckl', ckOn); el.classList.toggle('done', done);
     let ck = el.querySelector('.ck'), prog = el.querySelector('.prog');
@@ -626,7 +692,10 @@ function render() {
       const p = prevSz[id]; if (p && (p.w !== sz[id].w || p.h !== sz[id].h)) check.add(id);
       const par = N(id).parent; if (prevVis.size && !prevVis.has(id) && par && prevVis.has(par)) check.add(par);
     }
-    check.forEach(ensureClear);
+    if (freeActive()) {
+      if (prevVis.size) for (const [id] of vis) if (!prevVis.has(id)) check.add(id);
+      if (check.size) resolveOverlaps(check);
+    } else check.forEach(ensureClear);
   }
   prevSz = sz; prevVis = visSet;
   pos = {};
@@ -712,6 +781,7 @@ function tidy(id) {
     const dx = r0.x - lay[id].x, dy = r0.y - lay[id].y;
     sub.forEach(x => { if (x === id) return; N(x).side = dir; setRect(x, lay[x].x + dx, lay[x].y + dy); });
   }
+  if (freeActive()) { resolveOverlaps(new Set(sub)); return; }
   ensureClear(id);
 }
 
@@ -733,7 +803,7 @@ function drawEdges(vis) {
         d = `M${x1} ${y1}V${y2}H${cp.x}`;
       }
     } else {
-      const dir = cp.dir < 0 ? -1 : 1;
+      const dir = cur.layout === 'mindmap' ? (cp.x + cp.w / 2 >= pp.x + pp.w / 2 ? 1 : -1) : cp.dir < 0 ? -1 : 1;
       const px = dir > 0 ? pp.x + pp.w : pp.x, py = pp.depth >= 3 ? pp.y + pp.h - 0.75 : pp.y + pp.h / 2;
       const cx = dir > 0 ? cp.x : cp.x + cp.w, cy = cp.depth >= 3 ? cp.y + cp.h - 0.75 : cp.y + cp.h / 2;
       const dx = (cx - px) * 0.5;
@@ -915,8 +985,8 @@ vp.addEventListener('pointermove', e => {
     if (!ids.length) { gesture = null; return; }
     dragIds = ids; dragSet = new Set(); ids.forEach(id => { const rec = x => { dragSet.add(x); N(x).children.forEach(rec); }; rec(id); });
     gesture.type = 'drag';
-    const g = $('#ghost'); g.textContent = ids.length === 1 ? (N(ids[0]).text || 'Node').slice(0, 40) : `${ids.length} branches`; g.style.display = 'block';
-    render();
+    if (freeActive()) { gesture.free = { start: savePositions(), w0: toWorld(gesture.sx, gesture.sy), d: { x: 0, y: 0 } }; render(); }
+    else { const g = $('#ghost'); g.textContent = ids.length === 1 ? (N(ids[0]).text || 'Node').slice(0, 40) : `${ids.length} branches`; g.style.display = 'block'; render(); }
   }
   if (gesture.type === 'npress') {
     if (Math.hypot(e.clientX - gesture.sx, e.clientY - gesture.sy) < 5) return;
@@ -925,6 +995,11 @@ vp.addEventListener('pointermove', e => {
     gesture.type = 'ndrag';
     const g = $('#ghost'); g.textContent = dragNotes.length === 1 ? (noteById(dragNotes[0]).text || 'Note').slice(0, 40) : `${dragNotes.length} notes`; g.style.display = 'block';
     render();
+  }
+  if (gesture.type === 'drag' && gesture.free) {
+    gesture.free.ex = e.clientX; gesture.free.ey = e.clientY;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (gesture && gesture.free) freePreview(); });
+    return;
   }
   if (gesture.type === 'drag' || gesture.type === 'ndrag') {
     $('#ghost').style.transform = `translate(${e.clientX + 14}px,${e.clientY + 12}px)`;
@@ -937,6 +1012,42 @@ vp.addEventListener('pointermove', e => {
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (gesture && gesture.type === 'marquee') marquee(); });
   }
 });
+// Live preview of a free move: the dragged branches follow the pointer and other nodes make room.
+// Pointing at the middle of another node instead marks it as the new parent.
+function freeApply(f, w) {
+  restorePositions(f.start);
+  // Targets are found where nodes stood before the drag, so a node that made room can still be dropped onto.
+  let t = null;
+  for (const id in sz) {
+    if (dragSet.has(id)) continue; const p = rectOf(id); if (!p) continue;
+    if (w.x >= p.x && w.x <= p.r && w.y >= p.y + p.h * 0.25 && w.y <= p.y + p.h * 0.75) { t = { type: 'child', id }; break; }
+  }
+  f.d = { x: snap(w.x - f.w0.x), y: snap(w.y - f.w0.y) };
+  dragIds.forEach(id => shiftSubtree(id, f.d.x, f.d.y));
+  if (!t) { dragIds.forEach(fixSides); resolveOverlaps(dragSet); }
+  return t;
+}
+function freePreview() {
+  const f = gesture.free, w = toWorld(f.ex, f.ey);
+  dropT = freeApply(f, w);
+  render(); posChanged = false;
+}
+function endFreeDrag(cancel) {
+  const g = gesture, f = g.free, ids = dragIds; gesture = null;
+  const t = dropT; dropT = null;
+  restorePositions(f.start);
+  const w = f.ex != null ? toWorld(f.ex, f.ey) : f.w0;
+  dragSet = null; dragIds = null; world.classList.remove('freedrag');
+  if (cancel) { render(); return; }
+  if (t) { applyDrop(t, ids); return; }
+  const d = { x: snap(w.x - f.w0.x), y: snap(w.y - f.w0.y) };
+  if (!d.x && !d.y) { render(); return; }
+  commit(() => {
+    const set = new Set(); ids.forEach(id => { shiftSubtree(id, d.x, d.y); subtreeIds(id).forEach(x => set.add(x)); });
+    ids.forEach(fixSides); resolveOverlaps(set);
+  });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && gesture && gesture.free) { e.preventDefault(); e.stopPropagation(); endFreeDrag(true); } }, true);
 function marquee() {
   const r = vp.getBoundingClientRect(), g = gesture, m = $('#marquee');
   const x1 = Math.min(g.sx, g.ex), y1 = Math.min(g.sy, g.ey), x2 = Math.max(g.sx, g.ex), y2 = Math.max(g.sy, g.ey);
@@ -950,6 +1061,7 @@ function endGesture(e) {
   if (!gesture) return;
   const g = gesture; gesture = null;
   vp.classList.remove('panning');
+  if (g.type === 'drag' && g.free) { gesture = g; endFreeDrag(e && e.type === 'pointercancel'); return; }
   if (g.type === 'drag') {
     $('#ghost').style.display = 'none'; const t = dropT, ids = dragIds;
     dropT = null; dragIds = null; dragSet = null; $('#dropline').style.display = 'none';
@@ -1123,6 +1235,10 @@ function toggleCheck(ids) {
   commit(() => leaves.forEach(id => { N(id).checked = false; }));
   if (leaves.length < all.length) toast('Parents stay done while all their children are done; only the nodes without children were unticked.');
 }
+$('#freeBtn').onclick = () => {
+  if (editing) commitEdit(); cur.freeMove = !cur.freeMove; cur.updated = Date.now(); render(); scheduleSave();
+  toast(!cur.freeMove ? 'Free positioning off. Nodes stay where they are.' : cur.layout === 'mindmap' ? 'Free positioning on. Drag nodes anywhere; others make room. Drop on the middle of a node to move under it.' : 'Free positioning on. It works in the Mind map layout.');
+};
 $('#checkBtn').onclick = () => { if (editing) commitEdit(); cur.checklist = !cur.checklist; cur.updated = Date.now(); render(); scheduleSave(); toast(cur.checklist ? 'Checklist on. Click a box, or press Ctrl/Cmd+Enter, to tick nodes off.' : 'Checklist off. Ticks are kept for next time.'); };
 
 /* Close the gap a removed or moved-away branch leaves: later siblings move up into its space,
@@ -1137,6 +1253,7 @@ function kidsBox(G, side) {
 function removeAndCompact(id, keepNodes) {
   const n = N(id); if (!n) return;
   if (!n.parent) { if (!keepNodes) removeSubtree(id); return; }
+  if (freeActive()) { if (keepNodes) N(n.parent).children.splice(N(n.parent).children.indexOf(id), 1); else removeSubtree(id); return; }
   const P = n.parent, idx = N(P).children.indexOf(id), side = n.side, D = bbox(id);
   const anc = []; let c = id, a = P;
   while (a) { anc.push({ id: a, box: bbox(a), kids: kidsBox(a, N(c).side), side: N(c).side }); c = a; a = N(a).parent; }
@@ -1257,7 +1374,18 @@ document.addEventListener('copy', e => onCopy(e, false));
 document.addEventListener('cut', e => onCopy(e, true));
 
 /* ---------- toolbar ---------- */
-document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { if (editing) commitEdit(); commit(() => { cur.layout = b.dataset.layout; N(cur.rootId).x = null; }); fit(); toast('Map re-arranged. Ctrl/Cmd+Z puts it back.'); });
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  if (editing) commitEdit();
+  const to = b.dataset.layout, from = cur.layout;
+  const back = to === 'mindmap' && from !== 'mindmap' && cur.freeMove && cur.mindPos;
+  commit(() => {
+    // Leaving the Mind map layout with free positioning on keeps its positions for coming back.
+    if (from === 'mindmap' && to !== 'mindmap') { if (cur.freeMove) cur.mindPos = savePositions(); else delete cur.mindPos; }
+    cur.layout = to;
+    if (back) restorePositions(cur.mindPos); else N(cur.rootId).x = null;
+  });
+  fit(); toast(back ? 'Your Mind map positions are back.' : 'Map re-arranged. Ctrl/Cmd+Z puts it back.');
+});
 $('#tidyBtn').onclick = () => { const ids = topLevel(sel); if (!ids.length) return; commit(() => ids.forEach(tidy)); };
 $('#delBtn').onclick = () => focusArea === 'stage' && noteSel.size ? deleteNotes() : deleteSel();
 $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
@@ -2076,7 +2204,8 @@ function sanitizeMap(raw) {
   const m = makeMap(nodes[raw.rootId].text);
   m.rootId = raw.rootId; m.nodes = nodes;
   m.layout = ['mindmap', 'tree', 'sitemap'].includes(raw.layout) ? raw.layout : 'mindmap';
-  m.checklist = !!raw.checklist; m.numbering = !!raw.numbering;
+  m.checklist = !!raw.checklist; m.numbering = !!raw.numbering; m.freeMove = !!raw.freeMove;
+  if (raw.mindPos && typeof raw.mindPos === 'object') { const mp = {}; for (const id in nodes) { const v = raw.mindPos[id]; if (Array.isArray(v) && v.length === 3 && v.every(x => typeof x === 'number' && isFinite(x))) mp[id] = [v[0], v[1], v[2] < 0 ? -1 : v[2] > 0 ? 1 : 0]; } if (mp[raw.rootId]) m.mindPos = mp; }
   if (typeof raw.name === 'string' && raw.name.trim()) m.name = raw.name.slice(0, 200);
   m.staging = (Array.isArray(raw.staging) ? raw.staging : []).filter(x => x && typeof x.text === 'string').slice(0, 2000).map(x => ({ id: 's' + uid(), text: x.text.slice(0, 5000) }));
   if (Object.values(nodes).some(n => n.x == null)) nodes[m.rootId].x = null;
