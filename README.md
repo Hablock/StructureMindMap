@@ -73,4 +73,4 @@ Users only receive a plugin update when its version changes, so always release t
 
 ## Status
 
-Current version: v2.10.1. See `SPEC.md` for what's built, what's planned and known issues.
+Current version: v2.10.2. See `SPEC.md` for what's built, what's planned and known issues.

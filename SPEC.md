@@ -2,7 +2,7 @@
 
 Nov 26, 2026 · @Henri Block
 
-This spec describes StructureMindMap v2.10.1 as built on 29 Nov 2026. Items marked *Planned* are not built yet.
+This spec describes StructureMindMap v2.10.2 as built on 29 Nov 2026. Items marked *Planned* are not built yet.
 
 ## Overview
 
@@ -19,6 +19,7 @@ StructureMindMap is a minimal mind-mapping and information-architecture tool bui
 
 | Version | Changes |
 | --- | --- |
+| v2.10.2 | The Raw ideas button always shows its label, like Chat |
 | v2.10.1 | Map name and save status sit on a subtle background as an info area. Toolbar buttons share one neutral style. The staging area is renamed Raw ideas. The Raw ideas and Chat buttons show inverted while their panel is open |
 | v2.10.0 | Menu bar with File, Edit (undo, redo, cut, copy, paste as a single node or a tree, delete) and Options (checklist). Toolbar regrouped: Claude, panels, appearance, help. Shift+Ctrl/Cmd+V pastes as a single node |
 | v2.9.0 | File menu replaces the maps menu: New map, Import, Export and Your maps. Import from JSON, OPML, Markdown or text, and images read by Claude. Export to JSON, Markdown, OPML, PNG and PDF |
@@ -121,7 +122,7 @@ The map sits on an infinite canvas.
 
 **Tooltips:** every toolbar, zoom and panel button shows a tooltip on hover: its name and what it does, the shortcut where there is one, or why it is disabled (for example "Select a node first"). The first tooltip appears after about half a second; moving to the next button shows its tooltip right away. Claude buttons say when Claude is not available.
 
-**Toolbar width:** below about 1780 px the app name is hidden; below about 1480 px Raw ideas, Tidy and Colour show icons only; below about 1360 px the map name and save status shorten. The toolbar stays on one line down to about 1280 px.
+**Toolbar width:** below about 1780 px the app name is hidden; below about 1480 px Tidy and Colour show icons only; below about 1420 px the map name and save status shorten and the gaps narrow. Raw ideas and Chat always keep their labels. The toolbar stays on one line down to about 1280 px.
 
 ## Editing, selection and moving
 
