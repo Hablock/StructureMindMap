@@ -19,7 +19,7 @@ StructureMindMap is a minimal mind-mapping and information-architecture tool bui
 
 | Version | Changes |
 | --- | --- |
-| v2.11.0 | Free positioning (Options menu) for the Mind map layout: drag nodes anywhere and other branches make room; drop on the middle of a node to move under it; Escape cancels a drag. Positions come back when returning to Mind map from another layout |
+| v2.11.0 | Free positioning (Options, off by default): in the Mind map layout, drag nodes anywhere while other branches make room; Mind map positions are remembered across layout changes |
 | v2.10.2 | The Raw ideas button always shows its label, like Chat |
 | v2.10.1 | Map name and save status sit on a subtle background as an info area. Toolbar buttons share one neutral style. The staging area is renamed Raw ideas. The Raw ideas and Chat buttons show inverted while their panel is open |
 | v2.10.0 | Menu bar with File, Edit (undo, redo, cut, copy, paste as a single node or a tree, delete) and Options (checklist). Toolbar regrouped: Claude, panels, appearance, help. Shift+Ctrl/Cmd+V pastes as a single node |
@@ -60,6 +60,16 @@ A true circular layout was dropped because wide, multi-line boxes fit badly arou
 - Clicking a layout button re-arranges the whole map once in that layout, as one undo step. The layout also decides where new nodes go. Clicking the active layout re-arranges again.
 - **Tidy** re-arranges the branch below the selected node. The selected node itself stays in place.
 - Maps saved before fixed positions existed are arranged once when opened.
+
+**Free positioning**
+
+- Turned on and off per map in Options > Free positioning. Off for new maps. It works in the Mind map layout; in Tree and Sitemap the setting has no effect.
+- Drag selected nodes anywhere: they follow the pointer with their branches. Other nodes make room live while dragging, and nodes never overlap; the gap kept between nodes is 12 px, on the 12 px grid.
+- A node that has to make room moves with its whole visible branch, by the smallest move that clears the overlap, preferring up or down over sideways, and never into the dragged nodes. Moved branches push what they now overlap in turn. The central node, and nodes above the dragged ones, move alone. Collapsed branches carry their hidden nodes along.
+- Pointing at the middle half of another node marks it as the new parent instead (highlighted, nothing moves aside); dropping there moves the dragged nodes under it. Escape cancels a drag. A move is one undo step.
+- A branch dragged to the other side of its parent switches side, so new children follow it and lines connect on the facing side.
+- New nodes, nodes that grow while editing, and branches that are expanded or tidied also push others aside instead of the usual cascade. Deleting or moving nodes leaves the rest where they are: there is no gap closing or re-centring.
+- Switching from Mind map to Tree or Sitemap with free positioning on remembers the Mind map positions; switching back restores them, and nodes added in between get placed and make room. Clicking Mind map while already in it re-arranges the map, as before. Switching away with free positioning off forgets them.
 
 **Placing new nodes**
 
@@ -147,19 +157,8 @@ The map sits on an infinite canvas.
 
 - Middle of a node (40% of its height): the dragged nodes become its last children.
 - From the lower part of one sibling, through the gap, to the upper part of the next: one "between these two" target, shown as a line in the gap. Above the first sibling and below the last work the same way.
-- Empty canvas: nothing happens; the node snaps back.
+- Empty canvas: nothing happens; the node snaps back. With free positioning on in the Mind map layout, the node stays where it is dropped instead.
 - Subtrees always move with their parents. Dropping a node into its own branch is blocked. Nodes selected from different branches keep their relative order.
-
-**Free positioning**
-
-Turned on and off per map in Options > Free positioning. Off for new maps. It works in the Mind map layout only.
-
-- Dragging a node moves it and its branch to wherever it is dropped, live while dragging. Other branches move out of the way: each takes the smallest move that clears the overlap, vertical moves preferred, and pushes what it now overlaps in turn.
-- Dropping on the middle of another node (its middle half) makes the dragged nodes its children instead.
-- A branch dragged to the other side of its parent switches sides, and its line follows.
-- Escape cancels a drag. A finished move is one undo step.
-- New nodes, grown nodes and expanded branches push overlapping nodes aside instead of the usual placement rules; deletions leave gaps instead of closing them.
-- Switching from Mind map to another layout keeps the Mind map positions; switching back restores them. Re-arranging Mind map while already in it arranges from scratch.
 
 **Deletion**
 
@@ -269,7 +268,7 @@ Both are in the File menu.
 
 | Format | Import | Export | Keeps |
 | --- | --- | --- | --- |
-| JSON | Yes | Yes | Everything: structure, positions, colours, layout, checklist state and ticks, free positioning and saved Mind map positions, collapsed branches, staging notes |
+| JSON | Yes | Yes | Everything: structure, positions, colours, layout, checklist state and ticks, collapsed branches, staging notes |
 | Markdown or text (.md, .txt) | Yes | Yes (.md) | Structure as a nested list; `[x]` and `[ ]` boxes when checklist mode is on |
 | OPML (.opml, .xml) | Yes | Yes | Structure, for other mind-map and outliner apps; ticks as `_status="checked"` |
 | Image (PNG, JPEG, WebP, GIF) | Yes, read by Claude | PNG | Import: the structure Claude reads. Export: the map as laid out on screen |
@@ -305,7 +304,7 @@ Each map is saved as one document; its chat history is saved separately so a lon
 
 | Entity | Fields |
 | --- | --- |
-| Map | id, name (optional), title, layout, checklist on/off, free positioning on/off, saved Mind map positions (optional), numbering, rootId, nodes, staging notes (id, text, in order), created, updated |
+| Map | id, name (optional), title, layout, checklist on/off, free positioning on/off, remembered Mind map positions, numbering, rootId, nodes, staging notes (id, text, in order), created, updated |
 | Node | id, parent, children order, text, own colour, collapsed, checked, pending (suggested addition), suggestion (new text, removal or move), x, y, side (right, left or centred) |
 | Chat | messages: role, text, time, error flag; stored as `<map id>~chat` |
 
@@ -348,4 +347,4 @@ Each map is saved as one document; its chat history is saved separately so a lon
 - Version branching for Claude suggestions
 - Sitemap numbering
 
-**Out of scope for now:** mobile support.
+**Out of scope for now:** mobile support, and free positioning in the Tree and Sitemap layouts.
