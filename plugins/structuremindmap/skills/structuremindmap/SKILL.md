@@ -29,7 +29,7 @@ The app needs four artifact capabilities: `sample` with images (asks Claude, als
 
 1. Read the version of the live artifact from its `structuremindmap-version` meta tag, and the version of `app/index.html` in this skill.
 2. If they're the same, tell the user they already have the latest version (give the number) and stop, unless they asked to reinstall.
-3. If the skill's copy is older than the live artifact, say so and stop: the plugin itself needs updating first (in Customize > Plugins, use Check for updates on the StructureMindMap marketplace).
+3. If the skill's copy is older than the live artifact, say so and stop: the plugin itself needs updating first (in Plugins in the sidebar, use Check for updates on the StructureMindMap marketplace).
 4. Read the artifact's declared capabilities. If any of the four is missing, or `sample` lacks images, declare the full set `{"sample": {"images": true}, "db": {}, "user": {}, "downloads": true}` now: a page gaining a capability is declared before its new code is published.
 5. Republish the same artifact with `app/index.html` from this skill's folder, as a new version: pass the artifact's current version as the base version and keep the title and icon. Publish the file unchanged.
 6. Tell the user the old and new version numbers and that their maps are kept. Suggest reloading the app if it's open.

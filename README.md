@@ -43,14 +43,14 @@ Each person runs their own copy. It uses your own Claude plan for the Claude fea
 
 You need a paid Claude plan (Pro or higher).
 
-1. In Claude, open **Customize** in the sidebar and select **Plugins**.
-2. Select **Add marketplace** and enter `Hablock/StructureMindMap`.
+1. In Claude, select **Plugins** in the sidebar.
+2. Select **Add**, then **Add marketplace**, then **Add from a repository**, and enter `Hablock/StructureMindMap`.
 3. Install the **StructureMindMap** plugin.
 4. In a new chat, say **"Set up StructureMindMap"**. Claude publishes the app as your own artifact and gives you its link. Bookmark it.
 
 ### Updating
 
-1. On the Plugins page, select **Check for updates** on the StructureMindMap marketplace, or turn on **Sync automatically**.
+1. In **Plugins**, select **Check for updates** on the StructureMindMap marketplace, or turn on **Sync automatically**.
 2. In a chat, say **"Update StructureMindMap"**. Claude republishes your existing copy, so your maps stay.
 
 Your version number is shown at the bottom of the shortcuts list (the **?** button).
